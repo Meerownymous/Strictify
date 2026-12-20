@@ -5,10 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Layout;
 
-/// <summary>
-/// Reports, in a broken chain, a later call that shares its line with more than closing signs, and a "." at another depth
-/// than one level deeper.
-/// </summary>
+/// <summary>Reports, in a broken chain, a later call that shares its line, and a "." that is not one level deeper.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ChainLineRule() : RuleEnvelope(
     "STRICT2002",
@@ -28,7 +25,12 @@ public sealed class ChainLineRule() : RuleEnvelope(
                 .Where(chain => chain.AreBroken())
         )
             foreach (var (sign, start, isLaterCall) in chain)
-                if (sign.BeginsLine() ? !IsBelow(sign, start, context.Options) : isLaterCall && !sign.FollowsClosingLine())
+                // A sign that drops below a closing line belongs behind it, and ClosingLineRule says so.
+                if (
+                    sign.BeginsLine()
+                        ? !sign.IsBelowClosingLine() && !IsBelow(sign, start, context.Options)
+                        : isLaterCall && !sign.FollowsClosingLine()
+                )
                     context.ReportDiagnostic(
                         Diagnostic.Create(
                             descriptor,

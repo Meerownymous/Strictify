@@ -63,6 +63,27 @@ public sealed class LayoutAgreementTests
     )]
     [InlineData(
         """
+        public int Drafts() =>
+            posts.Where(post => {
+                return post.IsDraft;
+            })
+        .Count();
+        """,
+        "STRICT2006"
+    )]
+    [InlineData(
+        """
+        public int Drafts() =>
+            posts.Where(post => {
+                return post.IsDraft;
+            })
+            // the drafts alone
+            .Count();
+        """,
+        "STRICT2002"
+    )]
+    [InlineData(
+        """
         public decimal Total(Guid id) =>
             orders.Invoice(id)
                 .Lines

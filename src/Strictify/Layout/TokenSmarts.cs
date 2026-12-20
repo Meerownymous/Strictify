@@ -33,6 +33,13 @@ public static class TokenSmarts
             token.GetPreviousToken()
         );
 
+    /// <summary>Whether the token comes next to a closing line and begins the line right under it.</summary>
+    public static bool IsBelowClosingLine(this SyntaxToken token) =>
+        token.FollowsClosingLine() &&
+        token.LineNumber() ==
+        token.GetPreviousToken()
+            .LineNumber() + 1;
+
     /// <summary>Whether nothing but closing signs is before this one on its line.</summary>
     public static bool BeginsClosingLine(this SyntaxToken closingSign) =>
         closingSign.BeginsLine() || closingSign.FollowsClosingLine();
@@ -41,11 +48,9 @@ public static class TokenSmarts
     public static bool FollowsDirective(this SyntaxToken token) =>
         token.LeadingTrivia.Any(trivia => trivia.IsDirective);
 
-    /// <summary>
-    /// Whether the line of the token is that many levels deeper than the line of the other one, or that line begins with
-    /// the text of a string and so has no depth.
-    /// </summary>
+    /// <summary>Whether the line of the token is that many levels deeper than the line of the other one.</summary>
     public static bool IsDeeper(this SyntaxToken token, SyntaxToken start, int levels, AnalyzerOptions options) =>
+        // A line that begins with the text of a string has no depth to compare with.
         BeginsInsideText(start) ||
         Columns(
             Indentation(token),

@@ -36,8 +36,5 @@ public sealed class ClosingLineRule() : RuleEnvelope(
     /// <summary>Whether the token leads to a member from the line right under a closing line.</summary>
     private static bool IsDropped(SyntaxToken token) =>
         (token.IsKind(SyntaxKind.DotToken) || token.Parent is ConditionalAccessExpressionSyntax) &&
-        token.FollowsClosingLine() &&
-        token.LineNumber() ==
-        token.GetPreviousToken()
-            .LineNumber() + 1;
+        token.IsBelowClosingLine();
 }
