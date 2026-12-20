@@ -137,8 +137,8 @@ public sealed class InterfaceNounRuleTests
 
     [Theory]
     [InlineData("IPayable", "Invoice")]
-    [InlineData("IPostHandler", "PostTagging")]
-    [InlineData("IPostService", "PostTagging")]
+    [InlineData("IPostHandler", "OrderShipping")]
+    [InlineData("IPostService", "OrderShipping")]
     [InlineData("注文", "FileOrders")]
     public void Rule_PassesAnInterfaceThatGivesNoNoun(string contract, string named) =>
         Assert.Empty(
@@ -166,7 +166,7 @@ public sealed class InterfaceNounRuleTests
                     public interface IRule { string Name(); }
                     public interface IDeed { string Name(); }
                     public sealed class IsOverdue : IRule { public string Name() => "Ada"; }
-                    public sealed class PostTagging : IDeed { public string Name() => "Ada"; }
+                    public sealed class OrderShipping : IDeed { public string Name() => "Ada"; }
                     """,
                     editorConfig
                 )

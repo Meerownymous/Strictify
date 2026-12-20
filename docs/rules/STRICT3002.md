@@ -60,3 +60,12 @@ A call that takes a variable by `ref` or `out` may change it, so a local keeps t
 var start = position;
 return (Skipped(text, ref position), start);
 ```
+
+## What the rule does not see
+
+Two reads can still change what a program does, so look twice at them:
+
+| What | Example |
+| --- | --- |
+| a property read ahead of the value's own call | `var removed = posts.Remove(1); return (posts.Count, removed);` |
+| a local function that writes the variable | `var start = position; return (Moved(), start);` |

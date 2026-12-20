@@ -23,7 +23,7 @@ public sealed class AvoidedNounRuleTests
         );
 
     [Theory]
-    [InlineData("public class PostTagging { }")]
+    [InlineData("public class OrderShipping { }")]
     [InlineData("public class HandlerPosts { }")]
     [InlineData("public class Handling { }")]
     [InlineData("public class Factorial { }")]
