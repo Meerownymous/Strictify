@@ -26,7 +26,7 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
             if (context.SemanticModel.GetTypeInfo(argument).Type is { TypeKind: TypeKind.Class, IsRecord: false } type &&
                 type.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options) &&
                 !IsNamedByItself(type, argument, context) &&
-                !HasABaseClassByLaw(type)
+                !IsClassByLaw(type)
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
@@ -46,7 +46,7 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
             .Contains(type, SymbolEqualityComparer.Default);
 
     /// <summary>Whether the language asks for a base class, so no interface and no record can stand in.</summary>
-    private static bool HasABaseClassByLaw(ITypeSymbol type) =>
+    private static bool IsClassByLaw(ITypeSymbol type) =>
         type.BaseType is { } parent
         && new Lineage(parent)
             .Any(ancestor => ancestor.ToDisplayString() is "System.Exception" or "System.Attribute");

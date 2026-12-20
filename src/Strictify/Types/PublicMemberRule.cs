@@ -59,8 +59,10 @@ public sealed class PublicMemberRule() : RuleEnvelope(
     private static IEnumerable<ISymbol> Undefined(INamedTypeSymbol type, AnalyzerOptions options) =>
         Authored(type, options)
             .Where(member => IsOpen(member) && !IsFreeOfInterfaces(type, member))
-            .Except(Defined(type), SymbolEqualityComparer.Default)
-            .OfType<ISymbol>();
+            .Except(
+                Defined(type),
+                SymbolEqualityComparer.Default
+            ).OfType<ISymbol>();
 
     private static bool IsOpen(ISymbol member) =>
         member.DeclaredAccessibility == Accessibility.Public && !member.IsImplicitlyDeclared && !member.IsOverride;

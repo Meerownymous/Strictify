@@ -20,7 +20,10 @@ public sealed class DefaultImplementationRule() : RuleEnvelope(
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
         if (type.TypeKind == TypeKind.Interface)
-            foreach (var member in type.GetMembers().Where(IsImplemented))
+            foreach (var member in
+                type.GetMembers()
+                    .Where(IsImplemented)
+            )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,

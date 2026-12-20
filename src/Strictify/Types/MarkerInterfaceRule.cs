@@ -19,7 +19,7 @@ public sealed class MarkerInterfaceRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        if (type.TypeKind == TypeKind.Interface && !type.GetMembers().Any(IsBehaviour))
+        if (type.TypeKind == TypeKind.Interface && !DeclaresBehaviour(type))
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -28,6 +28,10 @@ public sealed class MarkerInterfaceRule() : RuleEnvelope(
                 )
             );
     }
+
+    private static bool DeclaresBehaviour(INamedTypeSymbol type) =>
+        type.GetMembers()
+            .Any(IsBehaviour);
 
     /// <summary>Whether the member is a method, property or event that the code declares.</summary>
     private static bool IsBehaviour(ISymbol member) =>

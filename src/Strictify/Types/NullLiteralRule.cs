@@ -12,12 +12,16 @@ public sealed class NullLiteralRule() : RuleEnvelope(
     "Answer a missing value with a OneOf in place of 'null'. Where a third-party API needs null, name that API in a comment and wrap the one statement in '#pragma warning disable STRICT1016'.",
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterSyntaxNodeAction(
-        literal => literal.ReportDiagnostic(
-            Diagnostic.Create(
-                descriptor,
-                literal.Node.GetLocation()
-            )
-        ),
+        literal => Report(literal, descriptor),
         SyntaxKind.NullLiteralExpression
     )
-);
+)
+{
+    private static void Report(SyntaxNodeAnalysisContext context, DiagnosticDescriptor descriptor) =>
+        context.ReportDiagnostic(
+            Diagnostic.Create(
+                descriptor,
+                context.Node.GetLocation()
+            )
+        );
+}

@@ -55,10 +55,7 @@ public sealed class CrowdedTokens(SyntaxNode root) : IEnumerable<SyntaxToken>
             ]
             : [];
 
-    /// <summary>
-    /// The sign of every call behind the first step of the chain that follows no closing line: none where the chain starts
-    /// at a value written down.
-    /// </summary>
+    /// <summary>The sign of every later call that follows no closing line, in a chain that starts at no written value.</summary>
     private static IEnumerable<SyntaxToken> LaterCalls(ExpressionSyntax end) =>
         new ChainLinks(end)
             .Where(link => link.IsLaterCall && !link.Start.IsWrittenDown() && !link.Sign.FollowsClosingLine())

@@ -22,7 +22,7 @@ public sealed class FunctionNameRule() : RuleEnvelope(
     {
         if (!context.Symbol.IsImplicitlyDeclared
             && !Regex.IsMatch(context.Symbol.Name, @"[\p{Ll}\d]As\p{Lu}")
-            && MakesOneOfAnother(Declared(context.Symbol))
+            && MakesOneOfAnother(context.Symbol)
             && !context.Symbol.IsImposed()
         )
             context.ReportDiagnostic(
@@ -34,19 +34,21 @@ public sealed class FunctionNameRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>What the parameter or the field is declared as.</summary>
-    private static ITypeSymbol? Declared(ISymbol symbol) =>
+    /// <summary>Whether the parameter or the field is declared as a function of one thing to another.</summary>
+    private static bool MakesOneOfAnother(ISymbol symbol) =>
         symbol switch
         {
-            IParameterSymbol parameter => parameter.Type,
-            IFieldSymbol field => field.Type,
-            _ => null
+            IParameterSymbol parameter => IsConversion(parameter.Type),
+            IFieldSymbol field => IsConversion(field.Type),
+            _ => false
         };
 
-    private static bool MakesOneOfAnother(ITypeSymbol? symbol) =>
-        symbol is INamedTypeSymbol { Name: "Func", Arity: 2 } function
+    private static bool IsConversion(ITypeSymbol declared) =>
+        declared is INamedTypeSymbol { Name: "Func", Arity: 2 } function
         && function.ContainingNamespace.ToDisplayString() == "System"
-        && IsThing(Awaited(function.TypeArguments[1]));
+        && IsThing(
+            Awaited(function.TypeArguments[1])
+        );
 
     /// <summary>Whether a name can tell what is made: a fact, a mere deed and what the caller picks have none.</summary>
     private static bool IsThing(ITypeSymbol made) =>

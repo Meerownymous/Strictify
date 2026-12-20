@@ -40,10 +40,7 @@ public sealed class ConditionalLineRule() : RuleEnvelope(
                     );
     }
 
-    /// <summary>
-    /// Whether the sign is as deep as it belongs: a broken chain inside the condition allows two levels, and one that ends
-    /// it asks for them.
-    /// </summary>
+    /// <summary>Whether the sign is as deep as it belongs: one level, or two under a condition with a broken chain.</summary>
     private static bool IsBelow(SyntaxToken sign, ConditionalExpressionSyntax conditional, AnalyzerOptions options) =>
         HoldsBrokenChain(conditional.Condition) && sign.IsDeeper(conditional.GetFirstToken(), 2, options) ||
         !EndsInBrokenChain(conditional, options) && sign.IsDeeper(conditional.GetFirstToken(), 1, options);

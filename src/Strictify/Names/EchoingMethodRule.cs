@@ -22,7 +22,8 @@ public sealed class EchoingMethodRule() : RuleEnvelope(
         var place = method.AuthoredLocation(context.Options);
         if (Echoes(method)
             && !method.IsImposed()
-            && !new ListedNames(context.Options, place, "strictify.echoing_methods").Contains(method.Name)
+            && !new ListedNames(context.Options, place, "strictify.echoing_methods")
+                .Contains(method.Name)
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(descriptor, place, method.Name)

@@ -26,7 +26,9 @@ public sealed class AssertingCalls(Compilation compilation, SyntaxNode test) : I
     private bool Asserts(InvocationExpressionSyntax call)
     {
         var seen = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
-        var pending = new Queue<IMethodSymbol>(Called(call));
+        var pending = new Queue<IMethodSymbol>(
+            Called(call)
+        );
         var asserts = false;
         while (!asserts && pending.Count > 0)
         {

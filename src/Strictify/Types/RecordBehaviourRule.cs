@@ -19,7 +19,11 @@ public sealed class RecordBehaviourRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        if (type.IsRecord && new AuthoredBehaviour(type, context.Options).Any())
+        if (
+            type.IsRecord &&
+            new AuthoredBehaviour(type, context.Options)
+                .Any()
+        )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,

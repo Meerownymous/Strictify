@@ -8,11 +8,22 @@ The general rules live in the maintainer's Home repo, which is private: `docs/na
 `docs/writing.md` and `docs/workflow.md`. This file names what Strictify adds or does differently.
 
 - Strictify is the general source of these rules. A rule names no word of a project that uses it.
-- A rule wears `RuleEnvelope`, for the compiler asks for the base class `DiagnosticAnalyzer` in place of an interface.
-- Roslyn hands a rule its symbol or node as the base type. One cast where the rule registers is the exception to the
-  rule against casts.
 - The rules stay on version 4.8.0 of Microsoft.CodeAnalysis.CSharp, the compiler of the .NET 8 SDK. A newer version
   shuts out every older SDK.
+
+### Exceptions of this repo
+
+The code of this repo follows the rules it holds others to. It leaves them where the compiler's API or the subject of
+the rules asks for it:
+
+| Rule | What passes | Why |
+| --- | --- | --- |
+| `STRICT1003` | a rule and `RuleEnvelope` without an interface | the compiler knows a rule by the base class `DiagnosticAnalyzer` |
+| `STRICT1016` | `is null` and `is not null` on an answer of Roslyn | Roslyn answers null for what the code lacks |
+| `STRICT1021` | one cast where a rule registers | Roslyn hands over each symbol, node and operation as its base class |
+| `STRICT1022` | a type pattern on a symbol, a node or an operation | Roslyn tells what it found by the class alone |
+| `STRICT4003`, `STRICT4004` | the word type in comments and names | the rules are about types, and so is the language of Roslyn |
+| `STRICT4004` in `tests/Strictify.Tests`, off in the `.editorconfig` | the word type in the name of a test | a test is named for what its rule reports |
 
 ## Build and test
 
@@ -39,6 +50,8 @@ A rule is four new files, and no standing file changes:
 - A rule reports a symbol at its `AuthoredLocation`. The compiler drops a report in a generated part of a class.
 - The third row of the page's table reads `| warning | error |`, or `| warning | warning |` for a rule that warns with
   Harsh. `package-check` holds the rule to it.
+- `Rules_PassTheExamplesThatFollowThem` holds the code of every page to all rules, less what stands under
+  `// Breaks the rule`.
 - All breach files compile together, so the types of each have a namespace of their own.
 - A library type in a breach, such as `Xunit.FactAttribute`, comes from `tests/LibraryStubs`. `package-check` packs it,
   so the breach meets the type in a package.
@@ -60,6 +73,7 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 | `new ListedNames(options, place, "strictify.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
 | `assembly.IsOfTheCode(compilation, options)` | whether a project of the code holds it, and no package or SDK |
 | `member.IsTest()`, `type.HoldsTests()` | whether xunit runs it, or one of its members |
+| `type.IsTestClass()` | whether the class has tests, inherits them or nests a class that has them |
 | `symbol.IsPubliclyVisible()`, `symbol.IsDocumented()` | whether a caller sees it, and whether it has a doc comment |
 | `trivia.IsDocComment()` | whether it is a doc comment, in a project without a documentation file too |
 | `new Lineage(type)` | a class and its base classes, nearest first |

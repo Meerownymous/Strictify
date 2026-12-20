@@ -37,7 +37,13 @@ public abstract class CommentRuleEnvelope(
                 .Where(token => token.HasLeadingTrivia)
         )
             foreach (var comment in Comments(token))
-                foreach (var fault in faults(text.ToString(comment), token, context.Options))
+                foreach (var fault in
+                    faults(
+                        text.ToString(comment),
+                        token,
+                        context.Options
+                    )
+                )
                     context.ReportDiagnostic(
                         Diagnostic.Create(
                             descriptor,

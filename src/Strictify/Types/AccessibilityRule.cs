@@ -26,7 +26,10 @@ public sealed class AccessibilityRule() : RuleEnvelope(
     private static void Report(SymbolAnalysisContext context, DiagnosticDescriptor descriptor)
     {
         if (IsChosen(context.Symbol))
-            foreach (var keyword in Keywords(context.Symbol).Take(1))
+            foreach (var keyword in
+                Keywords(context.Symbol)
+                    .Take(1)
+            )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
@@ -41,7 +44,7 @@ public sealed class AccessibilityRule() : RuleEnvelope(
     private static bool IsChosen(ISymbol symbol) =>
         !symbol.IsImplicitlyDeclared && !symbol.IsOverride &&
         symbol is not IMethodSymbol { AssociatedSymbol: not null } and not IMethodSymbol { MethodKind: MethodKind.Destructor } &&
-        !IsPrimaryConstructor(symbol) && !IsOfTopLevelStatements(symbol);
+        !IsPrimaryConstructor(symbol) && !IsTopLevelProgram(symbol);
 
     /// <summary>Whether the symbol is a primary constructor, which is protected in an abstract class.</summary>
     private static bool IsPrimaryConstructor(ISymbol symbol) =>
@@ -49,7 +52,7 @@ public sealed class AccessibilityRule() : RuleEnvelope(
         symbol.DeclaringSyntaxReferences.Any(part => part.GetSyntax() is TypeDeclarationSyntax);
 
     /// <summary>Whether the symbol is the class that the compiler makes of top-level statements.</summary>
-    private static bool IsOfTopLevelStatements(ISymbol symbol) =>
+    private static bool IsTopLevelProgram(ISymbol symbol) =>
         symbol.DeclaringSyntaxReferences.All(part => part.GetSyntax() is CompilationUnitSyntax);
 
     /// <summary>The keywords beside public and private that the symbol and its accessors stand under.</summary>

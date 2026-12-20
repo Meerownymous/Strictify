@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -12,12 +13,19 @@ public sealed class ShortNameRule() : NameRuleEnvelope(
     "A name holds four words at most",
     "The {1} '{0}' holds {2} words. Keep four at most, and leave the rest to the folder and the signature.",
     DiagnosticSeverity.Warning,
-    symbol => new[] { new NameWords(Counted(symbol)).Count() }
-        .Where(count => count > MAX_WORDS && !symbol.IsTest())
-        .Select(count => new object[] { symbol.Name, Kind(symbol), count })
+    Faults
 )
 {
     private const int MAX_WORDS = 4;
+
+    private static IEnumerable<object[]> Faults(ISymbol symbol)
+    {
+        var count = new NameWords(
+            Counted(symbol)
+        ).Count();
+        if (count > MAX_WORDS && !symbol.IsTest())
+            yield return new object[] { symbol.Name, Kind(symbol), count };
+    }
 
     /// <summary>The part of the name whose words count, the I of an interface and the Tests of a test class left out.</summary>
     private static string Counted(ISymbol symbol) =>
@@ -34,7 +42,9 @@ public sealed class ShortNameRule() : NameRuleEnvelope(
         symbol switch
         {
             INamedTypeSymbol { IsRecord: true } => "record",
-            INamedTypeSymbol type => type.TypeKind.ToString().ToLowerInvariant(),
+            INamedTypeSymbol type => type.TypeKind
+                .ToString()
+                .ToLowerInvariant(),
             IMethodSymbol { MethodKind: MethodKind.LocalFunction } => "local function",
             IMethodSymbol => "method",
             IPropertySymbol => "property",

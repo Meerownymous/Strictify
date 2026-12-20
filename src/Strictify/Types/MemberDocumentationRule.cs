@@ -28,7 +28,7 @@ public sealed class MemberDocumentationRule() : RuleEnvelope(
     {
         if (method.MethodKind == MethodKind.Ordinary &&
             (IsOfAnInterface(method) || method.IsExtensionMethod) &&
-            !IsAnsweredByItsOtherPart(method)
+            !HasDocumentedOtherPart(method)
         )
             Report(context, descriptor);
     }
@@ -55,7 +55,7 @@ public sealed class MemberDocumentationRule() : RuleEnvelope(
     private static bool IsOfAnInterface(ISymbol member) => member.ContainingType.TypeKind == TypeKind.Interface;
 
     /// <summary>Whether it is the body of a partial method, or the declaration of one whose body has the comment.</summary>
-    private static bool IsAnsweredByItsOtherPart(IMethodSymbol method) =>
+    private static bool HasDocumentedOtherPart(IMethodSymbol method) =>
         method.PartialDefinitionPart is { } ||
         method.PartialImplementationPart is { } body && body.IsDocumented();
 }

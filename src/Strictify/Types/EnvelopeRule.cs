@@ -14,7 +14,8 @@ public sealed class EnvelopeRule() : RuleEnvelope(
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterCompilationStartAction(started =>
     {
-        var envelopes = new AuthoredEnvelopes(started.Compilation, started.Options).ToImmutableArray();
+        var envelopes = new AuthoredEnvelopes(started.Compilation, started.Options)
+            .ToImmutableArray();
         started.RegisterSymbolAction(
             symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, envelopes, descriptor),
             SymbolKind.NamedType
@@ -31,7 +32,10 @@ public sealed class EnvelopeRule() : RuleEnvelope(
     {
         if (type.TypeKind is TypeKind.Class or TypeKind.Struct)
             foreach (var contract in type.Interfaces.Select(implemented => implemented.OriginalDefinition))
-                foreach (var envelope in envelopes.Where(candidate => IsWithinReach(candidate, contract, context)).Take(1))
+                foreach (var envelope in
+                    envelopes.Where(candidate => IsWithinReach(candidate, contract, context))
+                        .Take(1)
+                )
                     if (!Wears(type, contract) && !DoesGenericWork(type, contract, envelope))
                         context.ReportDiagnostic(
                             Diagnostic.Create(

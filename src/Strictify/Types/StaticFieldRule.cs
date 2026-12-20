@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -19,11 +20,11 @@ public sealed class StaticFieldRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        foreach (
-            var member in type.GetMembers()
+        foreach (var member in
+            type.GetMembers()
                 .OfType<IFieldSymbol>()
                 .Where(field => field.IsStatic && !field.IsConst)
-                .Select(field => field.AssociatedSymbol ?? field)
+                .SelectMany(Written)
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
@@ -33,4 +34,10 @@ public sealed class StaticFieldRule() : RuleEnvelope(
                 )
             );
     }
+
+    /// <summary>What an author wrote of the field: the property or the event that it stands behind, else the field.</summary>
+    private static IEnumerable<ISymbol> Written(IFieldSymbol field) =>
+        new[] { field.AssociatedSymbol, field }
+            .OfType<ISymbol>()
+            .Take(1);
 }
