@@ -18,5 +18,5 @@ public sealed class PlainCommentRule() : CommentRuleEnvelope(
             .Select(word => new object[] { word.Value })
 )
 {
-    private const string TYPE_WORD = @"(?<!\b(?:media|content)[ -])\btypes?\b";
+    private const string TYPE_WORD = @"(?<!\b(?:media|content|MIME)[ -])\btypes?\b";
 }

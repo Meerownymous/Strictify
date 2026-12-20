@@ -19,6 +19,6 @@ The rule reads the name of everything that the code declares, from a class down 
 
 ## What passes
 
-- A media type or content type: `MediaType`, `contentType`, `MEDIA_TYPE`.
+- A media type, content type or MIME type: `MediaType`, `contentType`, `mimeType`, `MEDIA_TYPE`.
 - Another word that begins the same way, such as `typed` or `TypeScript`.
 - A name that a base class or an interface gives. The rule reports it once, where it was chosen.

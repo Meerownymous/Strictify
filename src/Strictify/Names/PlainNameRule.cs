@@ -18,5 +18,5 @@ public sealed class PlainNameRule() : NameRuleEnvelope(
 )
 {
     private const string TYPE_WORD =
-        "(?<![Mm]edia|[Cc]ontent|MEDIA_|CONTENT_)(?:(?<![A-Za-z])types?|Types?|(?<![A-Z])TYPES?)(?![a-z]|Script)";
+        "(?<![Mm]edia|[Cc]ontent|[Mm]ime|MIME|MEDIA_|CONTENT_|MIME_)(?:(?<![A-Za-z])types?|Types?|(?<![A-Z])TYPES?)(?![a-z]|Script)";
 }

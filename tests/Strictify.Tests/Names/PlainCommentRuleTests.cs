@@ -22,6 +22,7 @@ public sealed class PlainCommentRuleTests
     [Theory]
     [InlineData("/// <summary>A draft of one invoice.</summary>")]
     [InlineData("/// <summary>The media type of the picture.</summary>")]
+    [InlineData("/// <summary>The MIME type of the picture.</summary>")]
     [InlineData("/// <summary>The media\n/// type of the picture.</summary>")]
     [InlineData("/// <summary>The content type of the picture, as Content-Type gives it.</summary>")]
     [InlineData("/// <summary>What is typed into the field.</summary>")]

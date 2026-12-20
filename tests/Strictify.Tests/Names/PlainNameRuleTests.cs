@@ -31,6 +31,8 @@ public sealed class PlainNameRuleTests
     [InlineData("public record Picture(string MediaType);")]
     [InlineData("public class Picture { private const string MEDIA_TYPE = \"\"; private const string CONTENT_TYPE = \"\"; }")]
     [InlineData("public class Plan { public void Draw(string typed, string contentType) { } }")]
+    [InlineData("public class Plan { private const string MIME_TYPE = \"\"; public void Draw(string mimeType, string pictureMimeType) { } }")]
+    [InlineData("public record Picture(string MimeType, string MIMEType);")]
     [InlineData("public class TypeScriptFiles { }")]
     [InlineData("public class Prototype { }")]
     [InlineData("public interface IPlan { } public class Plan : System.Attribute { public override object TypeId => 1; }")]

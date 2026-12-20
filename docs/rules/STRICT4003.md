@@ -21,7 +21,7 @@ The rule reads the whole doc comment, its parameters included. It works in a pro
 
 ## What passes
 
-- The media type or content type of a file, for that is its name in the world.
+- The media type, content type or MIME type of a file, for that is its name in the world.
 - Code within the comment: `<c>`, `<code>` and the target of a `<see>`.
 - An ordinary comment behind `//`.
 
