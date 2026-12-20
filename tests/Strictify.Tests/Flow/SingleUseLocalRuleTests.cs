@@ -19,6 +19,9 @@ public sealed class SingleUseLocalRuleTests
     [InlineData("public class Invoice { public string Total() { var net = Sum(1); return $\"{net}\"; } private static int Sum(params int[] parts) => parts.Length; }")]
     [InlineData("public class Invoice { public int Total() { var net = 36; System.Func<int> tax = () => Sum(1); return net + tax() + tax(); } private static int Sum(params int[] parts) => parts.Length; }")]
     [InlineData("public class Invoice { public int Total(int kind) { switch (kind) { case 1: var net = Sum(1); return Sum(net); default: return 0; } } private static int Sum(params int[] parts) => parts.Length; }")]
+    [InlineData("public class Invoice { public bool Total(int net) { var old = net; return Taxed(ref net, old); } private static bool Taxed(ref int net, int old) => ++net > old; }")]
+    [InlineData("public class Invoice { public (bool, int, int) Total(string text, int net) { var old = net; return (int.TryParse(text, out var tax), old, tax); } }")]
+    [InlineData("public class Invoice { public string Total() { var net = new System.Text.StringBuilder(); return net.ToString(); } }")]
     public void Rule_ReportsALocalThatCouldBeWrittenWhereItIsRead(string snippet) =>
         Assert.Equal(
             ["STRICT3002"],
@@ -84,6 +87,11 @@ public sealed class SingleUseLocalRuleTests
     [InlineData("public class Invoice { public int Total(int net) { var old = net; return net++ + old; } }")]
     [InlineData("public class Invoice { private int total; public async System.Threading.Tasks.Task Add(System.Threading.Tasks.Task<int> net) { var counted = await net; total += counted; } }")]
     [InlineData("public struct Counter { private int count; public int Next() => ++count; } public class Invoice { private Counter counter; public int Total() { var copy = counter; return copy.Next(); } }")]
+    [InlineData("public class Invoice { public (int, int) Total(int net) { var old = net; return (Taxed(ref net), old); } private static int Taxed(ref int net) => ++net; }")]
+    [InlineData("public class Invoice { public (bool, int) Total(string text, int net) { var old = net; return (int.TryParse(text, out net), old); } }")]
+    [InlineData("public class Invoice { public (Page, int) Total(int net) { var old = net; return (new Page(ref net), old); } } public class Page { public Page(ref int number) => ++number; }")]
+    [InlineData("public class Invoice { public (bool, System.IO.Stream) Total(string path) { var stream = new System.IO.FileStream(path, System.IO.FileMode.Create); return (System.IO.File.Exists(path), stream); } }")]
+    [InlineData("public class Invoice { public (bool, System.IO.FileStream) Total(string path) { System.IO.FileStream stream = new(path, System.IO.FileMode.Create); return (System.IO.File.Exists(path), stream); } }")]
     public void Rule_PassesALocalWhoseValueWouldChangeElsewhere(string snippet) =>
         Assert.Empty(
             new ReportedIds(new SingleUseLocalRule(), snippet)

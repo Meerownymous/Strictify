@@ -32,14 +32,31 @@ A local stays where its value cannot go:
 | a text that would stand inside another one | `$"{text}"` |
 | code in an `#if` of another build that names the local | `#if DEBUG` |
 
-It also stays where the program would do something else without it. A call would run at another time, or not at all:
+It also stays where the program would do something else without it. A call or a construction would run at another time,
+or not at all:
 
 ```csharp
 // The watch has to start ahead of the count.
 var watch = Stopwatch.StartNew();
 return (orders.Count(), watch.Elapsed);
+```
 
+```csharp
 // The post has to go, whoever asks.
 var removed = posts.Remove(draft);
 return isAdmin && removed;
+```
+
+```csharp
+// The construction writes the file that is asked for.
+var stream = new FileStream(path, FileMode.Create);
+return (File.Exists(path), stream);
+```
+
+A call that takes a variable by `ref` or `out` may change it, so a local keeps the value from before:
+
+```csharp
+// The call moves the position on.
+var start = position;
+return (Skipped(text, ref position), start);
 ```

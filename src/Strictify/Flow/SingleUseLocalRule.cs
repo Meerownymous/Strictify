@@ -37,7 +37,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     private static bool IsReplaceable(SyntaxNodeAnalysisContext context, LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
         local.Initializer is { Value: { } value } &&
         KeepsItsType(context.SemanticModel, value) &&
-        !IsNamedInDisabledCode(statement, local) &&
+        !IsInDisabledCode(statement, local) &&
         Reads(context.SemanticModel, statement, local) is { Count: 1 } reads &&
         IsReached(statement, value, reads[0]) &&
         !IsVariable(context.SemanticModel, value, reads[0]) &&
@@ -50,7 +50,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
         SymbolEqualityComparer.Default.Equals(own, typing.ConvertedType);
 
     /// <summary>Whether code that another build compiles, in an #if, names the local too.</summary>
-    private static bool IsNamedInDisabledCode(LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
+    private static bool IsInDisabledCode(LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
         Scope(statement)
             .DescendantTrivia()
             .Any(trivia =>

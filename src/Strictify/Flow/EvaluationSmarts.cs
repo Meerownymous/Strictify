@@ -22,10 +22,13 @@ public static class EvaluationSmarts
         node.DescendantNodesAndSelf()
             .Any(part => part is AwaitExpressionSyntax);
 
-    /// <summary>Whether it calls, awaits or writes something, which another piece of code could notice.</summary>
+    /// <summary>Whether it calls, constructs, awaits or writes something, which another piece of code could notice.</summary>
     public static bool Acts(this SyntaxNode node) =>
         node.Evaluated()
-            .Any(part => part is InvocationExpressionSyntax or AwaitExpressionSyntax || part.IsWriting());
+            .Any(part =>
+                part is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax or AwaitExpressionSyntax ||
+                part.IsWriting()
+            );
 
     /// <summary>Whether it writes a variable or a member anywhere in it.</summary>
     public static bool Writes(this SyntaxNode node) =>
@@ -60,10 +63,16 @@ public static class EvaluationSmarts
 
     private static bool IsWriting(this SyntaxNode node) =>
         node is AssignmentExpressionSyntax ||
+        node is ArgumentListSyntax list && list.Arguments.Any(HandsOverAVariable) ||
         node.IsKind(SyntaxKind.PreIncrementExpression) ||
         node.IsKind(SyntaxKind.PreDecrementExpression) ||
         node.IsKind(SyntaxKind.PostIncrementExpression) ||
         node.IsKind(SyntaxKind.PostDecrementExpression);
+
+    /// <summary>Whether the call may change a variable that was there before it, through ref or out.</summary>
+    private static bool HandsOverAVariable(ArgumentSyntax argument) =>
+        argument.RefKindKeyword.Kind() is SyntaxKind.RefKeyword or SyntaxKind.OutKeyword &&
+        argument.Expression is not DeclarationExpressionSyntax;
 
     private static bool IsShortCut(SyntaxKind binary) =>
         binary is SyntaxKind.LogicalAndExpression or SyntaxKind.LogicalOrExpression or SyntaxKind.CoalesceExpression;
