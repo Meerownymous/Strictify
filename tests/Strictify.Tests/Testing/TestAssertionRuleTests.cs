@@ -59,7 +59,9 @@ public sealed class TestAssertionRuleTests
                 // An editor hands the other project over with its code.
                 CSharpCompilation.Create(
                     "Project",
-                    [CSharpSyntaxTree.ParseText("public static class Person { public static void Greet() => System.Console.WriteLine(); }")],
+                    [
+                        CSharpSyntaxTree.ParseText("public static class Person { public static void Greet() => System.Console.WriteLine(); }")
+                    ],
                     new PlatformReferences(),
                     new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
                 ).ToMetadataReference()

@@ -56,6 +56,23 @@ dotnet_analyzer_diagnostic.category-Strictify.severity = warning
 
 The key for every analyzer, `dotnet_analyzer_diagnostic.severity`, sets Harsh and leaves Tolerant at its warnings.
 
+## A project names its exceptions
+
+As a developer, I want a rule to know the words of my project, so it stays on for all the rest.
+
+```ini
+[*.cs]
+# A use case is named for what it does, as in PostTagging.
+strictify.interfaces_without_noun = IUseCase
+```
+
+| Key | Rule | What it lists |
+| --- | --- | --- |
+| `strictify.interfaces_without_noun` | `STRICT4001` | interfaces whose classes leave their noun out |
+| `strictify.echoing_methods` | `STRICT4006` | methods that may be named for what they give back |
+| `strictify.interfaces_with_remarks` | `STRICT4008` | interfaces whose remarks may be longer |
+| `strictify.empty_types` | `STRICT1008` | types that may be empty |
+
 ## A project takes one of the two
 
 Both packages hold the same rules at different severities. With both in one project, nothing would say which severity
@@ -79,7 +96,15 @@ the rules lie there.
 ## Rules
 
 Each rule has a page with its reason, an example and its severities:
-[docs/rules](https://github.com/Meerownymous/Strictify/tree/main/docs/rules).
+[docs/rules](https://github.com/Meerownymous/Strictify/tree/main/docs/rules). The first digit of an id names its group:
+
+| Ids | Group |
+| --- | --- |
+| `STRICT1001` to `STRICT1024` | types, null, casts and reflection |
+| `STRICT2001` to `STRICT2006` | layout |
+| `STRICT3001`, `STRICT3002` | flow |
+| `STRICT4001` to `STRICT4009` | names and doc comments |
+| `STRICT5001`, `STRICT5002` | tests |
 
 ## Requirements
 

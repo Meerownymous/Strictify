@@ -64,7 +64,9 @@ public sealed class InterfaceNounRuleTests
             ["STRICT4001"],
             new ReportedIds(
                 new InterfaceNounRule(),
-                [CSharpSyntaxTree.ParseText(snippet)],
+                [
+                    CSharpSyntaxTree.ParseText(snippet)
+                ],
                 "",
                 CSharpCompilation.Create(
                     "Package",
@@ -89,7 +91,9 @@ public sealed class InterfaceNounRuleTests
         Assert.Empty(
             new ReportedIds(
                 new InterfaceNounRule(),
-                [CSharpSyntaxTree.ParseText(snippet)],
+                [
+                    CSharpSyntaxTree.ParseText(snippet)
+                ],
                 "",
                 CSharpCompilation.Create(
                     "Package",
