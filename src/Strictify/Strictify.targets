@@ -16,6 +16,25 @@
         <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS8033;CS8034;CS9057</WarningsAsErrors>
     </PropertyGroup>
 
+    <!--
+      The rules tell the code from what a package or the SDK delivers. A path does not tell it, for a project may keep its
+      packages in any folder, so the rules get the names of the projects that this one references.
+    -->
+    <ItemGroup>
+        <CompilerVisibleProperty Include="StrictifyProjects" />
+    </ItemGroup>
+
+    <Target Name="NameStrictifyProjects"
+            BeforeTargets="GenerateMSBuildEditorConfigFileCore"
+            DependsOnTargets="ResolveAssemblyReferences">
+        <ItemGroup>
+            <StrictifyProject Include="@(ReferencePath->WithMetadataValue('ReferenceSourceTarget', 'ProjectReference')->'%(Filename)')" />
+        </ItemGroup>
+        <PropertyGroup>
+            <StrictifyProjects>@(StrictifyProject, ',')</StrictifyProjects>
+        </PropertyGroup>
+    </Target>
+
     <Target Name="ChooseOneStrictify" BeforeTargets="CoreCompile" Condition="'@(StrictifyPackage->Count())' != '1'">
         <Error Code="STRICT0001"
                Text="This project references @(StrictifyPackage, ' and '). Choose one: Strictify.Tolerant warns, Strictify.Harsh fails the build." />

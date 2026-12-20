@@ -39,8 +39,35 @@ A rule is four new files, and no standing file changes:
 - A rule reports a symbol at its `AuthoredLocation`. The compiler drops a report in a generated part of a class.
 - The third row of the page's table reads `| warning | error |`, or `| warning | warning |` for a rule that warns with
   Harsh. `package-check` holds the rule to it.
-- A breach file compiles without a package. A type of a library, such as `Xunit.FactAttribute`, is declared in it.
 - All breach files compile together, so the types of each have a namespace of their own.
+- A library type in a breach, such as `Xunit.FactAttribute`, comes from `tests/LibraryStubs`. `package-check` packs it,
+  so the breach meets the type in a package.
+
+A fifth and a sixth file are there for a rule that needs them:
+
+| File | What it holds |
+| --- | --- |
+| `tests/Passes/<ID>.cs` | code that the rule passes in a real project, such as a class of a package |
+| `tests/Passes/<ID>.editorconfig` | the options for that file alone, one line for each |
+
+### What the rules share
+
+A part that serves several folders lies in `src/Strictify` itself. A part of one folder stays in it.
+
+| Part | What it gives |
+| --- | --- |
+| `symbol.AuthoredLocation(options)` | the place of a report, in a written file |
+| `new ListedNames(options, place, "strictify.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
+| `assembly.IsOfTheCode(compilation, options)` | whether a project of the code holds it, and no package or SDK |
+| `member.IsTest()`, `type.HoldsTests()` | whether xunit runs it, or one of its members |
+| `symbol.IsPubliclyVisible()`, `symbol.IsDocumented()` | whether a caller sees it, and whether it has a doc comment |
+| `trivia.IsDocComment()` | whether it is a doc comment, in a project without a documentation file too |
+| `new Lineage(type)` | a class and its base classes, nearest first |
+
+- An option's key begins with `strictify.` and is written in small letters. The page of its rule explains it.
+- A test hands its options to `ReportedIds` or `ReportedDiagnostics` as the lines of an `.editorconfig`.
+- A project without a documentation file reads `///` as an ordinary comment. `DocumentationMode.None` shows it to a test.
+- `Strictify.targets` hands the rules the names of the referenced projects, for a path tells no package from a project.
 
 ## Publish
 
