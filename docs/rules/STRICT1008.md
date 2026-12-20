@@ -35,3 +35,4 @@ The option takes simple names, separated by commas. Without it no name is listed
 - A class with a base class, such as an exception, for it inherits what the base class carries
 - A class whose interface comes from a package, as `ICollectionFixture<T>` of xunit does
 - A `partial` class that a source generator fills
+- A class that only nests test classes of xunit

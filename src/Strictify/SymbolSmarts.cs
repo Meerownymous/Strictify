@@ -31,6 +31,13 @@ public static class SymbolSmarts
         type.GetMembers()
             .Any(member => member.IsTest());
 
+    /// <summary>Whether xunit finds tests in the class: its own, inherited ones, or those of a class nested in it.</summary>
+    public static bool IsTestClass(this INamedTypeSymbol type) =>
+        new Lineage(type)
+            .Any(ancestor => ancestor.HoldsTests())
+        || type.GetTypeMembers()
+            .Any(IsTestClass);
+
     /// <summary>Whether the symbol is public, and everything around it too.</summary>
     public static bool IsPubliclyVisible(this ISymbol symbol) =>
         symbol.DeclaredAccessibility == Accessibility.Public &&

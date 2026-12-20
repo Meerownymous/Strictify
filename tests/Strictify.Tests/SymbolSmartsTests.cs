@@ -130,6 +130,18 @@ public sealed class SymbolSmartsTests
         );
 
     [Theory]
+    [InlineData("public class PersonTests { [Xunit.Fact] public void Greets() { } }", true)]
+    [InlineData("public class PersonTests { public class Named { [Xunit.Fact] public void Greets() { } } }", true)]
+    [InlineData("public class Person { public class Name { public int Length() => 3; } }", false)]
+    public void IsTestClass_IsTrueOfAClassThatHoldsOrNestsTests(string snippet, bool testing) =>
+        Assert.Equal(
+            testing,
+            new SnippetDeclarations(snippet)
+                .Single()
+                .IsTestClass()
+        );
+
+    [Theory]
     [InlineData("public class Person { public class Name { } }", true)]
     [InlineData("class Person { public class Name { } }", false)]
     [InlineData("public class Person { private class Name { } }", false)]

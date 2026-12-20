@@ -19,7 +19,7 @@ public sealed class InterfaceRequiredRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        if (CanTakeARole(type) && !HasARole(type) && !CarriesOnlyValues(type, context.Options) && !IsATestClass(type))
+        if (CanTakeARole(type) && !HasARole(type) && !CarriesOnlyValues(type, context.Options) && !type.IsTestClass())
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -43,9 +43,4 @@ public sealed class InterfaceRequiredRule() : RuleEnvelope(
     private static bool CarriesOnlyValues(INamedTypeSymbol type, AnalyzerOptions options) =>
         type.IsRecord && !new AuthoredBehaviour(type, options)
             .Any();
-
-    /// <summary>Whether the class holds tests, its own or those of a base class.</summary>
-    private static bool IsATestClass(INamedTypeSymbol type) =>
-        new Lineage(type)
-            .Any(ancestor => ancestor.HoldsTests());
 }

@@ -20,7 +20,7 @@ public sealed class TypeDocumentationRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        if (type.IsPubliclyVisible() && IsWritten(type, context.Options) && !type.IsDocumented() && !IsTestClass(type))
+        if (type.IsPubliclyVisible() && IsWritten(type, context.Options) && !type.IsDocumented() && !type.IsTestClass())
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -41,11 +41,4 @@ public sealed class TypeDocumentationRule() : RuleEnvelope(
                 !part.GetSyntax()
                     .IsKind(SyntaxKind.CompilationUnit)
             );
-
-    /// <summary>Whether the class declares a test, inherits one, or holds a class that does.</summary>
-    private static bool IsTestClass(INamedTypeSymbol type) =>
-        new Lineage(type)
-            .Any(ancestor => ancestor.HoldsTests())
-        || type.GetTypeMembers()
-            .Any(IsTestClass);
 }

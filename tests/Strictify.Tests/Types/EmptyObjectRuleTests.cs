@@ -71,6 +71,14 @@ public sealed class EmptyObjectRuleTests
             )
         );
 
+    [Theory]
+    [InlineData("public sealed class OrderTests { public sealed class Paid { [Xunit.Fact] public void Total_IsZero() { } } }")]
+    [InlineData("public sealed class OrderTests { public sealed class Paid { public sealed class Late { [Xunit.Fact] public void Total_IsZero() { } } } }")]
+    public void Rule_PassesAClassThatNestsTestClasses(string snippet) =>
+        Assert.Empty(
+            new ReportedIds(new EmptyObjectRule(), snippet)
+        );
+
     [Fact]
     public void Rule_PassesAClassThatAToolFills() =>
         Assert.Empty(

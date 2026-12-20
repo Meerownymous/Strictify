@@ -138,6 +138,14 @@ public sealed class InterfaceRequiredRuleTests
         );
 
     [Theory]
+    [InlineData("public sealed class InvoicesTests { public sealed class Paid { [Xunit.Fact] public void Invoice_IsNumbered() { } } }")]
+    [InlineData("public sealed class InvoicesTests { public sealed class Paid { public sealed class Late { [Xunit.Fact] public void Invoice_IsNumbered() { } } } }")]
+    public void Rule_PassesAClassThatNestsTestClasses(string snippet) =>
+        Assert.Empty(
+            new ReportedIds(new InterfaceRequiredRule(), snippet)
+        );
+
+    [Theory]
     [InlineData("public sealed class InvoicedAttribute : System.Attribute { }")]
     [InlineData("public ref struct Digits { public System.Span<char> Signs; }")]
     [InlineData("public class Program { private static void Main() { } }")]

@@ -24,5 +24,5 @@ public if everything around it is public too. A project without a documentation 
 | --- | --- |
 | a type with an `<inheritdoc/>` | it is a doc comment |
 | a partial type with a comment on one part | a reader finds it there |
-| a test class of xunit, also one that inherits its tests | its name says what it holds to |
+| a test class of xunit, also one that inherits its tests or nests test classes | its name says what it holds to |
 | the `Program` of top-level statements | nobody declared it; `public partial class Program` does |

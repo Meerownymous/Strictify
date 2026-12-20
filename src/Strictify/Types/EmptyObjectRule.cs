@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a class or struct without a member of its own; one that the project lists or a package marks passes.</summary>
+/// <summary>Reports a class or struct without a member of its own; a test class passes, and one that the project lists or a package marks.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EmptyObjectRule() : RuleEnvelope(
     "STRICT1008",
@@ -19,7 +19,7 @@ public sealed class EmptyObjectRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        if (IsRoot(type) && !Carries(type) && !IsListed(context, type) && !IsMarkedForAPackage(context, type))
+        if (IsRoot(type) && !Carries(type) && !type.IsTestClass() && !IsListed(context, type) && !IsWantedByPackage(context, type))
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -53,7 +53,7 @@ public sealed class EmptyObjectRule() : RuleEnvelope(
         ).Contains(type.Name);
 
     /// <summary>Whether a package asks for the empty class, as xunit does for a collection of its tests.</summary>
-    private static bool IsMarkedForAPackage(SymbolAnalysisContext context, INamedTypeSymbol type) =>
+    private static bool IsWantedByPackage(SymbolAnalysisContext context, INamedTypeSymbol type) =>
         new RoleGivingInterfaces(type.Interfaces)
             .Any(contract => !contract.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options));
 }
