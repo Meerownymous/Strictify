@@ -24,6 +24,7 @@ the rules asks for it:
 | `STRICT1022` | a type pattern on a symbol, a node or an operation | Roslyn tells what it found by the class alone |
 | `STRICT4003`, `STRICT4004` | the word type in comments and names | the rules are about types, and so is the language of Roslyn |
 | `STRICT4004` in `tests/Strictify.Tests`, off in the `.editorconfig` | the word type in the name of a test | a test is named for what its rule reports |
+| `STRICT4001` in `src`, listed in the `.editorconfig` | a class of `IFact` or `IScalar` without that noun | a fact is named for what holds, and a scalar for its value |
 
 ## Build and test
 
@@ -78,6 +79,7 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 | `trivia.IsDocComment()` | whether it is a doc comment, in a project without a documentation file too |
 | `new Lineage(type)` | a class and its base classes, nearest first |
 
+- A smart answers through one object, such as `IsTest`, an `IFact`, or `LineNumber`, an `IScalar<T>`.
 - An option's key begins with `strictify.` and is written in small letters. The page of its rule explains it.
 - A test hands its options to `ReportedIds` or `ReportedDiagnostics` as the lines of an `.editorconfig`.
 - A project without a documentation file reads `///` as an ordinary comment. `DocumentationMode.None` shows it to a test.

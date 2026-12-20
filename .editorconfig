@@ -3,3 +3,7 @@ root = true
 # The rules speak about types, and so do the names of their tests.
 [tests/Strictify.Tests/**.cs]
 dotnet_diagnostic.STRICT4004.severity = none
+
+# A fact is named for what holds, as IsTest is, and a scalar for the value it gives, as LineNumber is.
+[src/**.cs]
+strictify.interfaces_without_noun = IFact, IScalar
