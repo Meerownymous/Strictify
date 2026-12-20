@@ -5,9 +5,9 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Strictify.Tests;
 
 /// <summary>What a file declares outside any namespace, as the compiler sees it.</summary>
-public sealed class SnippetTypes(SyntaxTree file) : IEnumerable<INamedTypeSymbol>
+public sealed class SnippetDeclarations(SyntaxTree file) : IEnumerable<INamedTypeSymbol>
 {
-    public SnippetTypes(string snippet) : this(
+    public SnippetDeclarations(string snippet) : this(
         CSharpSyntaxTree.ParseText(snippet)
     )
     { }

@@ -111,7 +111,7 @@ public sealed class SymbolSmartsTests
     public void IsTest_IsTrueOfAMethodThatXunitRuns(string attribute, bool test) =>
         Assert.Equal(
             test,
-            new SnippetTypes($"public class PersonTests {{ {attribute} public void Greets() {{ }} }}")
+            new SnippetDeclarations($"public class PersonTests {{ {attribute} public void Greets() {{ }} }}")
                 .Single()
                 .GetMembers("Greets")
                 .Single()
@@ -124,7 +124,7 @@ public sealed class SymbolSmartsTests
     public void HoldsTests_IsTrueOfAClassWithATest(string snippet, bool holding) =>
         Assert.Equal(
             holding,
-            new SnippetTypes(snippet)
+            new SnippetDeclarations(snippet)
                 .Single()
                 .HoldsTests()
         );
@@ -136,7 +136,7 @@ public sealed class SymbolSmartsTests
     public void IsPubliclyVisible_AsksForEverythingAround(string snippet, bool visible) =>
         Assert.Equal(
             visible,
-            new SnippetTypes(snippet)
+            new SnippetDeclarations(snippet)
                 .Single()
                 .GetTypeMembers("Name")
                 .Single()
@@ -156,7 +156,7 @@ public sealed class SymbolSmartsTests
     public void IsDocumented_ReadsTheDocCommentOfAProjectWithoutDocumentationFile(string comment, bool documented) =>
         Assert.Equal(
             documented,
-            new SnippetTypes(
+            new SnippetDeclarations(
                 CSharpSyntaxTree.ParseText(
                     $"{comment}\npublic interface IPerson {{ }}",
                     new CSharpParseOptions(documentationMode: DocumentationMode.None)
@@ -172,7 +172,7 @@ public sealed class SymbolSmartsTests
     public void IsDocumented_ReadsTheDocCommentOfAProjectWithDocumentationFile(string comment, bool documented) =>
         Assert.Equal(
             documented,
-            new SnippetTypes($"{comment}\npublic interface IPerson {{ }}")
+            new SnippetDeclarations($"{comment}\npublic interface IPerson {{ }}")
                 .Single()
                 .IsDocumented()
         );
@@ -183,7 +183,7 @@ public sealed class SymbolSmartsTests
     [InlineData("string Name { get; }", "Name")]
     public void IsDocumented_ReadsTheDocCommentOfAMember(string member, string name) =>
         Assert.True(
-            new SnippetTypes($"public interface IPerson {{\n/// <summary>A greeting.</summary>\n{member} }}")
+            new SnippetDeclarations($"public interface IPerson {{\n/// <summary>A greeting.</summary>\n{member} }}")
                 .Single()
                 .GetMembers(name)
                 .Single()
@@ -193,7 +193,7 @@ public sealed class SymbolSmartsTests
     [Fact]
     public void IsDocumented_LeavesAMemberWithoutTheCommentOfItsClass() =>
         Assert.False(
-            new SnippetTypes("/// <summary>A person.</summary>\npublic interface IPerson { void Greet(); }")
+            new SnippetDeclarations("/// <summary>A person.</summary>\npublic interface IPerson { void Greet(); }")
                 .Single()
                 .GetMembers("Greet")
                 .Single()
