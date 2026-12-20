@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <!-- The compiler loads an analyzer as netstandard2.0 alone. -->
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <IsRoslynComponent>true</IsRoslynComponent>
+        <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+        <DebugType>embedded</DebugType>
+    </PropertyGroup>
+
+    <!-- One pack makes both packages: the target PackTolerant packs the project a second time. -->
+    <PropertyGroup>
+        <Strictness Condition="'$(Strictness)' == ''">Harsh</Strictness>
+        <PackageId>Strictify.$(Strictness)</PackageId>
+        <Description Condition="'$(Strictness)' == 'Harsh'">Design rules for C# that fail the build. A project's .editorconfig sets each rule to another severity. Strictify.Tolerant holds the same rules and warns.</Description>
+        <Description Condition="'$(Strictness)' == 'Tolerant'">Design rules for C# that warn while the code compiles. A project's .editorconfig sets each rule to another severity. Strictify.Harsh holds the same rules and fails the build.</Description>
+        <Authors>Meerownymous</Authors>
+        <PackageTags>analyzer;roslyn;csharp;design-rules;code-quality;object-oriented</PackageTags>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageProjectUrl>https://github.com/Meerownymous/Strictify</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/Meerownymous/Strictify</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+    </PropertyGroup>
+
+    <!-- The packages hold an analyzer and no library, so they bring no dependency and are passed on to nobody. -->
+    <PropertyGroup>
+        <DevelopmentDependency>true</DevelopmentDependency>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+        <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackRules</TargetsForTfmSpecificContentInPackage>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- 4.8.0 is the compiler of the .NET 8 SDK. A compiler older than this version runs no rule (CS9057). -->
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+        <RulePage Include="../../docs/rules/STRICT*.md" />
+    </ItemGroup>
+
+    <!--
+      Harsh is the severity each rule has by itself. Tolerant lowers every rule that has a page to a warning.
+      The level of -100 lets the global config files of a project win, and an .editorconfig wins over each of them.
+
+      The assembly lies in build/, where Strictify.targets names it. NuGet hands the content of analyzers/ on to every
+      project that references the one with the package, and there the rules would run without their severities.
+    -->
+    <Target Name="PackRules">
+        <PropertyGroup>
+            <TolerantConfig>$(IntermediateOutputPath)Strictify.globalconfig</TolerantConfig>
+        </PropertyGroup>
+        <WriteLinesToFile Condition="'$(Strictness)' == 'Tolerant'"
+                          File="$(TolerantConfig)"
+                          Lines="is_global = true;global_level = -100;@(RulePage->'dotnet_diagnostic.%(Filename).severity = warning')"
+                          Overwrite="true" />
+        <ItemGroup>
+            <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="build" />
+            <TfmSpecificPackageFile Include="Strictify.targets" PackagePath="build/$(PackageId).targets" />
+            <TfmSpecificPackageFile Condition="'$(Strictness)' == 'Tolerant'" Include="$(TolerantConfig)" PackagePath="build" />
+        </ItemGroup>
+    </Target>
+
+    <Target Name="PackTolerant" AfterTargets="Pack" Condition="'$(Strictness)' == 'Harsh'">
+        <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Pack" Properties="Strictness=Tolerant;NoBuild=true" />
+    </Target>
+
+</Project>
