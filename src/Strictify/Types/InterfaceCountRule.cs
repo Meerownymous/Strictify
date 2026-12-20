@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a class or struct with more than one interface, its base classes in source included.</summary>
+/// <summary>Reports a class or struct with more than one interface, its base classes in the same project included.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceCountRule() : RuleEnvelope(
     "STRICT1002",
@@ -20,19 +20,24 @@ public sealed class InterfaceCountRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        var count = new ChosenInterfaces(
-            SourceInterfaces(type)
+        var count = new RoleGivingInterfaces(
+            ProjectInterfaces(type)
         ).Count();
         if (type.TypeKind is TypeKind.Class or TypeKind.Struct && count > 1)
             context.ReportDiagnostic(
-                Diagnostic.Create(descriptor, type.Locations[0], type.Name, count)
+                Diagnostic.Create(
+                    descriptor,
+                    type.AuthoredLocation(context.Options),
+                    type.Name,
+                    count
+                )
             );
     }
 
-    /// <summary>The interfaces that the class and its base classes in source declare, each once.</summary>
-    private static IEnumerable<INamedTypeSymbol> SourceInterfaces(INamedTypeSymbol type) =>
+    /// <summary>The interfaces that the class and its base classes in the same project declare, each once.</summary>
+    private static IEnumerable<INamedTypeSymbol> ProjectInterfaces(INamedTypeSymbol type) =>
         new Lineage(type)
-            .TakeWhile(ancestor => ancestor.Locations.Any(location => location.IsInSource))
+            .TakeWhile(ancestor => SymbolEqualityComparer.Default.Equals(ancestor.ContainingAssembly, type.ContainingAssembly))
             .SelectMany(ancestor => ancestor.Interfaces)
             .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default);
 }

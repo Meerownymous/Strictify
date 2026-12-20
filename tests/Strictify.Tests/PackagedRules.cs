@@ -10,17 +10,19 @@ namespace Strictify.Tests;
 public sealed class PackagedRules : IEnumerable<DiagnosticAnalyzer>
 {
     public IEnumerator<DiagnosticAnalyzer> GetEnumerator() =>
-        new AnalyzerFileReference(typeof(InterfaceCountRule).Assembly.Location, new LoadedRules())
-            .GetAnalyzers(LanguageNames.CSharp)
+        new AnalyzerFileReference(
+            typeof(InterfaceCountRule).Assembly.Location,
+            new GivenAssemblyLoader(typeof(InterfaceCountRule).Assembly)
+        ).GetAnalyzers(LanguageNames.CSharp)
             .AsEnumerable()
             .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>The assembly of the rules that this process runs already.</summary>
-    private sealed class LoadedRules : IAnalyzerAssemblyLoader
+    /// <summary>A loader that answers every path with the given assembly.</summary>
+    private sealed class GivenAssemblyLoader(Assembly assembly) : IAnalyzerAssemblyLoader
     {
-        public Assembly LoadFromPath(string fullPath) => typeof(InterfaceCountRule).Assembly;
+        public Assembly LoadFromPath(string fullPath) => assembly;
 
         public void AddDependencyLocation(string fullPath) { }
     }

@@ -39,28 +39,19 @@
 
     <ItemGroup>
         <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
-        <RulePage Include="../../docs/rules/STRICT*.md" />
     </ItemGroup>
 
     <!--
-      Harsh is the severity each rule has by itself. Tolerant lowers every rule that has a page to a warning.
-      The level of -100 lets the global config files of a project win, and an .editorconfig wins over each of them.
+      Harsh is the severity each rule has by itself, and Strictify.globalconfig makes Tolerant of it.
 
       The assembly lies in build/, where Strictify.targets names it. NuGet hands the content of analyzers/ on to every
       project that references the one with the package, and there the rules would run without their severities.
     -->
     <Target Name="PackRules">
-        <PropertyGroup>
-            <TolerantConfig>$(IntermediateOutputPath)Strictify.globalconfig</TolerantConfig>
-        </PropertyGroup>
-        <WriteLinesToFile Condition="'$(Strictness)' == 'Tolerant'"
-                          File="$(TolerantConfig)"
-                          Lines="is_global = true;global_level = -100;@(RulePage->'dotnet_diagnostic.%(Filename).severity = warning')"
-                          Overwrite="true" />
         <ItemGroup>
             <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="build" />
             <TfmSpecificPackageFile Include="Strictify.targets" PackagePath="build/$(PackageId).targets" />
-            <TfmSpecificPackageFile Condition="'$(Strictness)' == 'Tolerant'" Include="$(TolerantConfig)" PackagePath="build" />
+            <TfmSpecificPackageFile Condition="'$(Strictness)' == 'Tolerant'" Include="Strictify.globalconfig" PackagePath="build" />
         </ItemGroup>
     </Target>
 

@@ -35,7 +35,8 @@ A rule is four new files, and no standing file changes:
 | `docs/rules/<ID>.md` | its page, with the table of its severities |
 | `tests/Breaches/<ID>.cs` | code that breaks it |
 
-- The page gives Tolerant its severity: the pack writes a line of `Strictify.globalconfig` for each one.
+- Every rule warns with Tolerant, for `Strictify.globalconfig` sets the category that `RuleEnvelope` gives each one.
+- A rule reports a symbol at its `AuthoredLocation`. The compiler drops a report in a generated part of a class.
 - The third row of the page's table reads `| warning | error |`, or `| warning | warning |` for a rule that warns with
   Harsh. `package-check` holds the rule to it.
 - A breach file compiles without a package. A type of a library, such as `Xunit.FactAttribute`, is declared in it.

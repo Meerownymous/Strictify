@@ -31,6 +31,9 @@ dotnet add package Strictify.Harsh --prerelease
 
 A rule fails the build, and the few that ask for judgement only warn. The page of a rule names its severity.
 
+An analyzer that does not load fails the build too, for a rule that did not run looks like code without a breach. This
+holds for a broken analyzer of another package as well, since all share the codes CS8032, CS8033, CS8034 and CS9057.
+
 ## An .editorconfig sets each rule to your liking
 
 As a developer, I want to choose the severity of a single rule for my project.
@@ -43,6 +46,15 @@ dotnet_diagnostic.STRICT1002.severity = error
 
 The severity can be `error`, `warning`, `suggestion` or `none`. It wins over both packages, so it raises Tolerant and
 lowers Harsh.
+
+One key sets all rules at once, and a line for a single rule wins over it:
+
+```ini
+[*.cs]
+dotnet_analyzer_diagnostic.category-Strictify.severity = warning
+```
+
+The key for every analyzer, `dotnet_analyzer_diagnostic.severity`, sets Harsh and leaves Tolerant at its warnings.
 
 ## A project takes one of the two
 
@@ -59,7 +71,8 @@ counts. The build fails and asks to choose one.
 ```
 
 The package serves the project that references it. `PrivateAssets="all"` keeps it out of the packages that you publish
-yourself, and `dotnet add package` writes that line for you.
+yourself, and `dotnet add package` writes that line for you. Where you list `IncludeAssets`, name `build` among them, for
+the rules lie there.
 
 ---
 
@@ -70,5 +83,5 @@ Each rule has a page with its reason, an example and its severities:
 
 ## Requirements
 
-Strictify needs the SDK of .NET 8 or newer, and your project may target any framework. With an older compiler the build
-fails with CS9057, for the rules could not run.
+Strictify needs the SDK of .NET 8 or newer, and your project may target any framework. An older compiler cannot run the
+rules and says so with CS9057: Harsh fails the build, and Tolerant warns.

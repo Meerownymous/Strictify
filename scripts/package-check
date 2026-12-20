@@ -46,7 +46,7 @@ project() {
     } > "$work/$name/$name.csproj"
 }
 
-# Sets every rule to the given severity in the .editorconfig of the project.
+# Sets each rule by its id to the given severity in the .editorconfig of the project.
 editorconfig() {
     {
         echo '[*.cs]'
@@ -54,6 +54,11 @@ editorconfig() {
             echo "dotnet_diagnostic.$rule.severity = $2"
         done
     } > "$work/$1/.editorconfig"
+}
+
+# Sets all rules by one key to the given severity in the .editorconfig of the project.
+bulk_editorconfig() {
+    printf '[*.cs]\n%s = %s\n' "$2" "$3" > "$work/$1/.editorconfig"
 }
 
 builds() {
@@ -72,6 +77,10 @@ reports() {
         [ -n "$severity" ] || failed "docs/rules/$rule.md names no severity for Harsh"
         grep -q "$rule\.cs(.*: $severity $rule:" "$work/$1.log" || failed "$1 was to report $rule as $severity" "$1"
     done
+}
+
+silent() {
+    ! grep -Eq "(warning|error) STRICT" "$work/$1.log" || failed "$1 was to report no rule" "$1"
 }
 
 says() {
@@ -115,18 +124,57 @@ builds lowered
 reports lowered warning
 echo "An .editorconfig lowers Harsh."
 
+category="dotnet_analyzer_diagnostic.category-Strictify.severity"
+project raised-category Strictify.Tolerant
+bulk_editorconfig raised-category "$category" error
+breaks raised-category
+reports raised-category error
+project lowered-category Strictify.Harsh
+bulk_editorconfig lowered-category "$category" warning
+builds lowered-category
+reports lowered-category warning
+for strictness in Tolerant Harsh; do
+    project "silenced-$strictness" "Strictify.$strictness"
+    bulk_editorconfig "silenced-$strictness" "$category" none
+    builds "silenced-$strictness"
+    silent "silenced-$strictness"
+done
+echo "One key for the category sets every rule of both packages."
+
+project single Strictify.Harsh
+editorconfig single warning
+echo "$category = none" >> "$work/single/.editorconfig"
+builds single
+reports single warning
+echo "A line for a single rule wins over the key for the category."
+
+every_analyzer="dotnet_analyzer_diagnostic.severity"
+project every-Tolerant Strictify.Tolerant
+bulk_editorconfig every-Tolerant "$every_analyzer" none
+builds every-Tolerant
+reports every-Tolerant warning
+project every-Harsh Strictify.Harsh
+bulk_editorconfig every-Harsh "$every_analyzer" none
+builds every-Harsh
+silent every-Harsh
+echo "The key for every analyzer sets Harsh and leaves Tolerant as it is."
+
 project both Strictify.Tolerant Strictify.Harsh
 breaks both
 says both "error STRICT0001: .*Choose one"
 echo "Both packages together fail and ask to choose one."
 
 # A file that is no assembly stands for an analyzer that the compiler cannot load.
-project unloaded Strictify.Tolerant
-echo "no assembly" > "$work/unloaded/Unloaded.dll"
-echo '<Project><ItemGroup><Analyzer Include="Unloaded.dll" /></ItemGroup></Project>' > "$work/unloaded/Directory.Build.props"
-breaks unloaded
-says unloaded "error CS8034:"
-echo "An analyzer that does not load fails the build."
+for strictness in Tolerant Harsh; do
+    project "unloaded-$strictness" "Strictify.$strictness"
+    echo "no assembly" > "$work/unloaded-$strictness/Unloaded.dll"
+    echo '<Project><ItemGroup><Analyzer Include="Unloaded.dll" /></ItemGroup></Project>' > "$work/unloaded-$strictness/Directory.Build.props"
+done
+builds unloaded-Tolerant
+says unloaded-Tolerant "warning CS8034:"
+breaks unloaded-Harsh
+says unloaded-Harsh "error CS8034:"
+echo "An analyzer that does not load fails the build with Harsh and warns with Tolerant."
 
 # The app breaks every rule as its library does, and the rules of the library leave it alone.
 project library Strictify.Tolerant

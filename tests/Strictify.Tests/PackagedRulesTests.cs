@@ -7,8 +7,9 @@ public sealed class PackagedRulesTests
     [Fact]
     public void Rules_HaveAPageEach() =>
         Assert.Equal(
-            Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Pages"))
-                .Select(page => Path.GetFileNameWithoutExtension(page))
+            Directory.GetFiles(
+                Path.Combine(AppContext.BaseDirectory, "Pages")
+            ).Select(page => Path.GetFileNameWithoutExtension(page))
                 .Order(),
             new PackagedRules()
                 .SelectMany(rule => rule.SupportedDiagnostics)

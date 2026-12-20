@@ -5,7 +5,7 @@
 | warning | error |
 
 We want to know the role of a class from one name. A class with two interfaces has two roles, and a reader has to find
-out which one a caller means. The rule counts the interfaces of a struct, a record and each base class in source too.
+out which one a caller means. The rule counts the interfaces of a struct, a record and each base class in the same project too.
 
 ```csharp
 // Breaks the rule
@@ -22,4 +22,4 @@ They are plumbing of the language and say nothing about a role:
 
 - `IDisposable` and `IAsyncDisposable`
 - `IEquatable<T>` and `IComparable<T>`
-- `IEnumerable` beside `IEnumerable<T>`
+- `IEnumerable` beside `IEnumerable<T>` or an interface that brings it, such as `IReadOnlyList<T>`

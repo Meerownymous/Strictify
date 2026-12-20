@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Strictify.Types;
 using Xunit;
 
@@ -42,6 +44,31 @@ public sealed class InterfaceCountRuleTests
         );
 
     [Fact]
+    public void Rule_LeavesOutTheInterfacesOfABaseClassInAnotherProject() =>
+        Assert.Empty(
+            new ReportedIds(
+                new InterfaceCountRule(),
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Person : Named, System.ICloneable { public object Clone() => this; }")
+                ],
+                "",
+                CSharpCompilation.Create(
+                    "Project",
+                    [
+                        CSharpSyntaxTree.ParseText(
+                            """
+                            public interface IName { string Name(); }
+                            public abstract class Named : IName { public string Name() => "Ada"; }
+                            """
+                        )
+                    ],
+                    new PlatformReferences(),
+                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                ).ToMetadataReference()
+            )
+        );
+
+    [Fact]
     public void Rule_NamesTheClassAndItsNumberOfInterfaces() =>
         Assert.StartsWith(
             "'Person' implements 2 interfaces.",
@@ -56,8 +83,7 @@ public sealed class InterfaceCountRuleTests
                     public int Age() => 36;
                 }
                 """
-            )
-                .Single()
+            ).Single()
                 .GetMessage()
         );
 
@@ -93,6 +119,25 @@ public sealed class InterfaceCountRuleTests
                 public sealed class Names : IEnumerable<string>, IEnumerable
                 {
                     public IEnumerator<string> GetEnumerator() => Enumerable.Empty<string>().GetEnumerator();
+                    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_LeavesOutTheEnumerableBesideACollection() =>
+        Assert.Empty(
+            new ReportedIds(
+                new InterfaceCountRule(),
+                """
+                using System.Collections;
+                using System.Collections.Generic;
+                using System.Linq;
+                public sealed class Ages : IReadOnlyCollection<int>, IEnumerable
+                {
+                    public int Count => 0;
+                    public IEnumerator<int> GetEnumerator() => Enumerable.Empty<int>().GetEnumerator();
                     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
                 }
                 """

@@ -7,8 +7,12 @@
         <EditorConfigFiles Include="$(MSBuildThisFileDirectory)*.globalconfig" />
     </ItemGroup>
 
-    <!-- An analyzer that did not load fails the build, for silence would look like code without a breach. -->
-    <PropertyGroup>
+    <!--
+      With Harsh an analyzer that did not load fails the build, for silence would look like code without a breach. All
+      analyzers share these codes, so a broken one from another package fails the build as well. Tolerant promises a
+      build that goes through and leaves the warnings as they are.
+    -->
+    <PropertyGroup Condition="'$(MSBuildThisFileName)' == 'Strictify.Harsh'">
         <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS8033;CS8034;CS9057</WarningsAsErrors>
     </PropertyGroup>
 
