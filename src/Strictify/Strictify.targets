@@ -1,0 +1,20 @@
+<Project>
+
+    <!-- Both packages carry this file, each under its own name. -->
+    <ItemGroup>
+        <StrictifyPackage Include="$(MSBuildThisFileName)" />
+        <Analyzer Include="$(MSBuildThisFileDirectory)Strictify.dll" />
+        <EditorConfigFiles Include="$(MSBuildThisFileDirectory)*.globalconfig" />
+    </ItemGroup>
+
+    <!-- An analyzer that did not load fails the build, for silence would look like code without a breach. -->
+    <PropertyGroup>
+        <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS8033;CS8034;CS9057</WarningsAsErrors>
+    </PropertyGroup>
+
+    <Target Name="ChooseOneStrictify" BeforeTargets="CoreCompile" Condition="'@(StrictifyPackage->Count())' != '1'">
+        <Error Code="STRICT0001"
+               Text="This project references @(StrictifyPackage, ' and '). Choose one: Strictify.Tolerant warns, Strictify.Harsh fails the build." />
+    </Target>
+
+</Project>
