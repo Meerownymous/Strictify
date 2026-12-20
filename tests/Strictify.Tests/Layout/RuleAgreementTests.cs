@@ -2,7 +2,7 @@ using Xunit;
 
 namespace Strictify.Tests.Layout;
 
-public sealed class LayoutAgreementTests
+public sealed class RuleAgreementTests
 {
     [Theory]
     [InlineData(
