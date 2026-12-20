@@ -25,6 +25,36 @@ The rule reports an `is` with a type, a pattern that names one, a `case` on one,
 - `nameof` and `typeof` pass, for the compiler knows their answer.
 - A `catch` that names its exception passes: `catch (IOException)`.
 
+## Equals asks for a type
+
+`Equals(object? obj)` takes any object and has to ask what it is. The rule reports it, for a record compares its values
+without a line of ours. The compiler writes that `Equals` and keeps it in step with the values:
+
+```csharp
+// Breaks the rule
+public sealed class Price(decimal amount) : IPrice
+{
+    private readonly decimal amount = amount;
+
+    public override bool Equals(object? obj) =>
+        obj is Price other && other.amount == amount;
+}
+
+// Follows it
+public sealed record Price(decimal Amount);
+```
+
+A `record struct` does the same for a struct. Where it has to stay a class, a pragma marks the method, for .NET fixes
+its signature:
+
+```csharp
+// .NET hands Equals an object.
+#pragma warning disable STRICT1022
+public override bool Equals(object? obj) =>
+    obj is Price other && other.amount == amount;
+#pragma warning restore STRICT1022
+```
+
 ## Several outcomes
 
 Where a method answers one of several things, a `OneOf` names them all and `Match` handles each case:

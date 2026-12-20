@@ -62,8 +62,8 @@ As a developer, I want a rule to know the words of my project, so it stays on fo
 
 ```ini
 [*.cs]
-# A use case is named for what it does, as in PostTagging.
-strictify.interfaces_without_noun = IUseCase
+# A rule of our shop is named for the fact it states: IsOverdue.
+strictify.interfaces_without_noun = IRule
 ```
 
 | Key | Rule | What it lists |
@@ -72,6 +72,25 @@ strictify.interfaces_without_noun = IUseCase
 | `strictify.echoing_methods` | `STRICT4006` | methods that may be named for what they give back |
 | `strictify.interfaces_with_remarks` | `STRICT4008` | interfaces whose remarks may be longer |
 | `strictify.empty_types` | `STRICT1008` | types that may be empty |
+
+## The rules about tests know xunit
+
+As a developer, I want my test classes to pass the rules for all other classes.
+
+A test needs no interface, no doc comment and no short name. The rules know one by the `[Fact]` or the `[Theory]` of
+xunit. A test of NUnit or MSTest looks like any other method to them, and `STRICT5001` and `STRICT5002` pass over it.
+Such a project switches four rules off for the folder of its tests:
+
+```ini
+[tests/**.cs]
+# A test class implements no interface, and its tests are public.
+dotnet_diagnostic.STRICT1003.severity = none
+dotnet_diagnostic.STRICT1010.severity = none
+# The name of a test class says what it holds to.
+dotnet_diagnostic.STRICT1014.severity = none
+# The name of a test is a sentence.
+dotnet_diagnostic.STRICT4009.severity = none
+```
 
 ## A project takes one of the two
 

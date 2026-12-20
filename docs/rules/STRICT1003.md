@@ -32,16 +32,21 @@ these alone is reported. [STRICT1002](STRICT1002.md) lists them all.
 
 - A record that only carries values
 - A class whose base class brings the interface, such as an exception
-- A class with tests of xunit, its own or inherited ones
+- A class with tests of xunit, its own or inherited ones, and a class that nests such classes
 - An attribute, a `ref struct` and the class that starts the program, for the language sets their shape
 
 ## A framework that asks for a base class
 
-Some frameworks know a class by its base class and offer no interface. We leave such a class to them and say so:
+Some frameworks know a class by its base class or by a method of a certain name, and offer no interface:
 
-```csharp
-// The framework finds its controllers by this base class.
-#pragma warning disable STRICT1003
-public sealed class OrderController : ControllerBase { }
-#pragma warning restore STRICT1003
+- A controller of ASP.NET Core derives from `ControllerBase`, and a hub of SignalR from `Hub`.
+- A middleware has a public `InvokeAsync`.
+
+The framework calls the public methods of such a class, so [STRICT1010](STRICT1010.md) reports each of them too. We keep
+these classes in a folder of their own and switch both rules off there, in the `.editorconfig` of the project:
+
+```ini
+[{Controllers,Hubs,Middleware}/**.cs]
+dotnet_diagnostic.STRICT1003.severity = none
+dotnet_diagnostic.STRICT1010.severity = none
 ```
