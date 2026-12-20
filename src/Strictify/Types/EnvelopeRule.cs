@@ -1,3 +1,6 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -16,7 +19,7 @@ public sealed class EnvelopeRule() : RuleEnvelope(
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterCompilationStartAction(started =>
     {
-        var envelopes = new AuthoredEnvelopes(started.Compilation, started.Options)
+        var envelopes = new AllCodeEnvelopes(started.Compilation, started.Options)
             .ToImmutableArray();
         started.RegisterSymbolAction(
             symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, envelopes, descriptor),
@@ -92,4 +95,29 @@ public sealed class EnvelopeRule() : RuleEnvelope(
     private static bool Implements(INamedTypeSymbol type, INamedTypeSymbol contract) =>
         type.Interfaces
             .Any(implemented => SymbolEqualityComparer.Default.Equals(implemented.OriginalDefinition, contract));
+
+    /// <summary>The abstract classes of the code that are named an envelope, those of packages and of the SDK left out.</summary>
+    private sealed class AllCodeEnvelopes(Compilation compilation, AnalyzerOptions options) : IEnumerable<INamedTypeSymbol>
+    {
+        public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
+            compilation.SourceModule
+                .ReferencedAssemblySymbols
+                .Append(compilation.Assembly)
+                .Where(assembly => assembly.IsOfTheCode(compilation, options))
+                .SelectMany(assembly => Envelopes(assembly.GlobalNamespace))
+                .GetEnumerator();
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        private static IEnumerable<INamedTypeSymbol> Envelopes(INamespaceSymbol space) =>
+            space.GetTypeMembers()
+                .Where(type =>
+                    type.TypeKind == TypeKind.Class
+                    && type.IsAbstract
+                    && type.Name.EndsWith("Envelope", StringComparison.Ordinal)
+                ).Concat(
+                    space.GetNamespaceMembers()
+                        .SelectMany(Envelopes)
+                );
+    }
 }
