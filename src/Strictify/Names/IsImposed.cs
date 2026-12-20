@@ -33,12 +33,16 @@ public sealed class IsImposed(ISymbol symbol) : IFact
 
     /// <summary>The members that the member overrides, implements or completes.</summary>
     private static IEnumerable<ISymbol> Originals(ISymbol member) =>
-        ExplicitOriginals(member)
+        StatedOriginals(member)
             .Concat(
                 ImplicitOriginals(member)
             );
 
-    private static IEnumerable<ISymbol> ExplicitOriginals(ISymbol member) =>
+    /// <summary>
+    /// The members that the declaration of the member states: the one it overrides, those it implements explicitly, and the
+    /// partial definition it completes.
+    /// </summary>
+    private static IEnumerable<ISymbol> StatedOriginals(ISymbol member) =>
         member switch
         {
             IMethodSymbol method => method.ExplicitInterfaceImplementations
@@ -59,7 +63,7 @@ public sealed class IsImposed(ISymbol symbol) : IFact
             _ => Enumerable.Empty<ISymbol>()
         };
 
-    /// <summary>The interface members that the member implements under their own name.</summary>
+    /// <summary>The interface members that the member implements under their own name, without stating them.</summary>
     private static IEnumerable<ISymbol> ImplicitOriginals(ISymbol member) =>
         member.ContainingType is { } type
             ? type.AllInterfaces

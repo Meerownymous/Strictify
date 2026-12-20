@@ -176,7 +176,7 @@ public sealed class InterfaceNounRuleTests
     [Theory]
     [InlineData("public sealed class Lease : System.IDisposable { public void Dispose() { } }")]
     [InlineData("public sealed class ClockTests : Xunit.IClassFixture<object> { }")]
-    public void Rule_PassesAnInterfaceOfTheSystemAndOfXunit(string snippet) =>
+    public void Rule_PassesAnInterfaceOfDotNetAndOfXunit(string snippet) =>
         Assert.Empty(
             new ReportedIds(new InterfaceNounRule(), snippet)
         );

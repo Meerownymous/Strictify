@@ -19,7 +19,7 @@ public sealed class EnvelopeRule() : RuleEnvelope(
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterCompilationStartAction(started =>
     {
-        var envelopes = new AllCodeEnvelopes(started.Compilation, started.Options)
+        var envelopes = new AllProjectEnvelopes(started.Compilation, started.Options)
             .ToImmutableArray();
         started.RegisterSymbolAction(
             symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, envelopes, descriptor),
@@ -96,8 +96,8 @@ public sealed class EnvelopeRule() : RuleEnvelope(
         type.Interfaces
             .Any(implemented => SymbolEqualityComparer.Default.Equals(implemented.OriginalDefinition, contract));
 
-    /// <summary>The abstract classes of the code that are named an envelope, those of packages and of the SDK left out.</summary>
-    private sealed class AllCodeEnvelopes(Compilation compilation, AnalyzerOptions options) : IEnumerable<INamedTypeSymbol>
+    /// <summary>The abstract classes named an envelope in the projects of the code, those of packages and of the SDK left out.</summary>
+    private sealed class AllProjectEnvelopes(Compilation compilation, AnalyzerOptions options) : IEnumerable<INamedTypeSymbol>
     {
         public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
             compilation.SourceModule

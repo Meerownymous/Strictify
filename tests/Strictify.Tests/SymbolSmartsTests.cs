@@ -108,9 +108,9 @@ public sealed class SymbolSmartsTests
     [InlineData("[Xunit.Theory]", true)]
     [InlineData("[System.Obsolete]", false)]
     [InlineData("", false)]
-    public void IsTest_IsTrueOfAMethodThatXunitRuns(string attribute, bool running) =>
+    public void IsTest_IsTrueOfAMethodThatXunitRuns(string attribute, bool run) =>
         Assert.Equal(
-            running,
+            run,
             new SnippetDeclarations($"public class PersonTests {{ {attribute} public void Greets() {{ }} }}")
                 .Single()
                 .GetMembers("Greets")
@@ -165,9 +165,9 @@ public sealed class SymbolSmartsTests
     [InlineData("//// A person.", false)]
     [InlineData("/* A person. */", false)]
     [InlineData("", false)]
-    public void IsDocumented_ReadsTheDocCommentOfAProjectWithoutDocumentationFile(string comment, bool documented) =>
+    public void IsDocumented_ReadsTheDocCommentOfAProjectWithoutDocumentationFile(string comment, bool read) =>
         Assert.Equal(
-            documented,
+            read,
             new SnippetDeclarations(
                 CSharpSyntaxTree.ParseText(
                     $"{comment}\npublic interface IPerson {{ }}",
@@ -181,9 +181,9 @@ public sealed class SymbolSmartsTests
     [InlineData("/// <summary>A person.</summary>", true)]
     [InlineData("/** <summary>A person.</summary> */", true)]
     [InlineData("// A person.", false)]
-    public void IsDocumented_ReadsTheDocCommentOfAProjectWithDocumentationFile(string comment, bool documented) =>
+    public void IsDocumented_ReadsTheDocCommentOfAProjectWithDocumentationFile(string comment, bool read) =>
         Assert.Equal(
-            documented,
+            read,
             new SnippetDeclarations($"{comment}\npublic interface IPerson {{ }}")
                 .Single()
                 .IsDocumented()
