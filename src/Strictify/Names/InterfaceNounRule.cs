@@ -28,7 +28,7 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
                     .Where(contract =>
                         GivesNoun(contract)
                         && !IsNamedAfter(type, contract)
-                        && !IsExcusedByPackage(type, contract, context)
+                        && !IsBroughtByPackage(type, contract, context)
                         && !new ListedNames(context.Options, place, "strictify.interfaces_without_noun")
                             .Contains(contract.Name)
                     ).GroupBy(Noun)
@@ -71,22 +71,22 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
             .Split('.')[0] is "System" or "Xunit";
 
     private static bool IsNamedAfter(INamedTypeSymbol type, INamedTypeSymbol contract) =>
-        type.Name != contract.BareName() && HoldsNoun(type, contract);
+        type.Name != contract.BareName()
+        && new NameWords(type.Name)
+            .Contains(
+                Noun(contract)
+            );
 
-    /// <summary>Whether the class has the interface from a base class of a package that leaves out the noun itself.</summary>
-    private static bool IsExcusedByPackage(INamedTypeSymbol type, INamedTypeSymbol contract, SymbolAnalysisContext context) =>
+    /// <summary>Whether the interface arrives only through a base class of a package that is no envelope.</summary>
+    private static bool IsBroughtByPackage(INamedTypeSymbol type, INamedTypeSymbol contract, SymbolAnalysisContext context) =>
         !new Lineage(type)
             .TakeWhile(ancestor => ancestor.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options))
             .Any(ancestor => ancestor.Interfaces.Contains(contract, SymbolEqualityComparer.Default))
-        && !HoldsNoun(
-            new Lineage(type)
-                .First(ancestor => !ancestor.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options)),
-            contract
-        );
-
-    private static bool HoldsNoun(INamedTypeSymbol type, INamedTypeSymbol contract) =>
-        new NameWords(type.Name)
-            .Contains(Noun(contract));
+        // Whoever wears an envelope chose its interface.
+        && !new Lineage(type)
+            .First(ancestor => !ancestor.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options))
+            .Name
+            .EndsWith("Envelope", StringComparison.Ordinal);
 
     /// <summary>The last word of the interface's name, empty where the name holds none.</summary>
     private static string Noun(INamedTypeSymbol contract) =>

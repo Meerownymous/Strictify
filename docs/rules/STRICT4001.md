@@ -29,7 +29,12 @@ The noun is the last word of the interface's name. The class spells it the same 
 - An interface in -able, such as `IPayable`, for it names a trait.
 - An interface in `Handler`, `Producer`, `Factory`, `Manager`, `Service` or `Helper`, for these words leave open what a
   class is.
-- An interface that comes with a base class of a package, where the base class leaves out the noun itself.
+- An interface that arrives only through a base class of a package, as with `Counter : ComponentBase`.
+
+### An envelope of a package
+
+A package may deliver a base class whose name ends in `Envelope`. Whoever derives from a `FactEnvelope` chose its
+interface, so the rule asks for the noun there.
 
 ## Your own exceptions
 

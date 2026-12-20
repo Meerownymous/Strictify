@@ -2,6 +2,19 @@ using System;
 
 namespace OneOf;
 
+/// <summary>What every union of the package implements.</summary>
+public interface IOneOf
+{
+    /// <summary>The place of the value among the cases.</summary>
+    int Index();
+}
+
+/// <summary>The base class of a union that has a name of its own.</summary>
+public abstract class OneOfBase<T0, T1>(OneOf<T0, T1> input) : IOneOf
+{
+    public int Index() => input.IsT0 ? 0 : 1;
+}
+
 /// <summary>One of two values, with the members of the package OneOf.</summary>
 public readonly struct OneOf<T0, T1>
 {

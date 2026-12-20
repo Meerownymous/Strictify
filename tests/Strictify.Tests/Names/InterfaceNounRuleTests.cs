@@ -58,8 +58,10 @@ public sealed class InterfaceNounRuleTests
 
     [Theory]
     [InlineData("OrdersEnvelope", "public sealed class Shelf : OrdersEnvelope;")]
+    [InlineData("Envelope", "public sealed class Shelf : Envelope;")]
+    [InlineData("OrdersBase", "public sealed class Shelf : OrdersBase, IOrders;")]
     [InlineData("Controller", "public sealed class Shelf : Controller, IOrders;")]
-    public void Rule_ReportsTheNounThatABaseClassOfAPackageHoldsOrTheClassChose(string packaged, string snippet) =>
+    public void Rule_ReportsTheNounThatAnEnvelopeOfAPackageBringsOrTheClassChose(string packaged, string snippet) =>
         Assert.Equal(
             ["STRICT4001"],
             new ReportedIds(
@@ -85,9 +87,12 @@ public sealed class InterfaceNounRuleTests
         );
 
     [Theory]
-    [InlineData("public sealed class Shop : Controller;")]
-    [InlineData("public class Shop : Controller; public sealed class Admin : Shop;")]
-    public void Rule_PassesWhatABaseClassOfAPackageLeavesOut(string snippet) =>
+    [InlineData("Controller", "public sealed class Shop : Controller;")]
+    [InlineData("Controller", "public class Shop : Controller; public sealed class Admin : Shop;")]
+    [InlineData("OrdersBase", "public sealed class Shop : OrdersBase;")]
+    [InlineData("OrdersBase", "public class Shop : OrdersBase; public sealed class Admin : Shop;")]
+    [InlineData("FileOrders", "public sealed class Shop : FileOrders;")]
+    public void Rule_PassesAnInterfaceThatABaseClassOfAPackageBrings(string packaged, string snippet) =>
         Assert.Empty(
             new ReportedIds(
                 new InterfaceNounRule(),
@@ -99,9 +104,9 @@ public sealed class InterfaceNounRuleTests
                     "Package",
                     [
                         CSharpSyntaxTree.ParseText(
-                            """
+                            $$"""
                             public interface IOrders { string Name(); }
-                            public abstract class Controller : IOrders { public string Name() => "Ada"; }
+                            public abstract class {{packaged}} : IOrders { public string Name() => "Ada"; }
                             """
                         )
                     ],
