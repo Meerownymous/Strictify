@@ -41,6 +41,8 @@ public sealed class ReportedDiagnostics(
             .GetResult()
             .Where(diagnostic =>
                 diagnostic.Severity == DiagnosticSeverity.Error ||
+                // The compiler says with AD0001 that the rule threw, and that is no silence.
+                diagnostic.Id == "AD0001" ||
                 rule.SupportedDiagnostics.Any(known => known.Id == diagnostic.Id)
             ).GetEnumerator();
 
