@@ -1,0 +1,5 @@
+root = true
+
+# The rules speak about types, and so do the names of their tests.
+[tests/Strictify.Tests/**.cs]
+dotnet_diagnostic.STRICT4004.severity = none

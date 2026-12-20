@@ -9,12 +9,12 @@ namespace Strictify.Tests;
 public sealed class ListedNamesTests
 {
     [Theory]
-    [InlineData("strictify.empty_types = Terms,IUseCase", "Terms|IUseCase")]
-    [InlineData("strictify.empty_types =  Terms ,  IUseCase , ", "Terms|IUseCase")]
-    [InlineData("strictify.empty_types = Terms # a query without terms", "Terms")]
+    [InlineData("strictify.empty_types = Nothing,Marker", "Nothing|Marker")]
+    [InlineData("strictify.empty_types =  Nothing ,  Marker , ", "Nothing|Marker")]
+    [InlineData("strictify.empty_types = Nothing # an order without lines", "Nothing")]
     [InlineData("strictify.empty_types =", "")]
-    [InlineData("strictify.echoing_methods = Terms", "")]
-    [InlineData("strictify.empty_types = Terms\n[Other.cs]\nstrictify.empty_types = Other", "Terms")]
+    [InlineData("strictify.echoing_methods = Nothing", "")]
+    [InlineData("strictify.empty_types = Nothing\n[Other.cs]\nstrictify.empty_types = Other", "Nothing")]
     public void Names_AreThoseThatTheEditorConfigListsForTheFile(string editorConfig, string names) =>
         Assert.Equal(
             names,
@@ -40,7 +40,7 @@ public sealed class ListedNamesTests
             new ListedNames(
                 new AnalyzerOptions(
                     [],
-                    new EditorConfigOptions("strictify.empty_types = Terms")
+                    new EditorConfigOptions("strictify.empty_types = Nothing")
                 ),
                 Location.None,
                 "strictify.empty_types"

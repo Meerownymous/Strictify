@@ -13,7 +13,7 @@ public sealed class LanguageSmartsTests
     public void HoldsEntryPoint_IsTrueWhereTheProgramStarts(string snippet, bool starting) =>
         Assert.Equal(
             starting,
-            new SnippetTypes(snippet)
+            new SnippetDeclarations(snippet)
                 .Single()
                 .HoldsEntryPoint()
         );
@@ -24,7 +24,7 @@ public sealed class LanguageSmartsTests
     public void IsAttribute_AsksForTheBaseClass(string snippet, bool attribute) =>
         Assert.Equal(
             attribute,
-            new SnippetTypes(snippet)
+            new SnippetDeclarations(snippet)
                 .Single()
                 .IsAttribute()
         );
