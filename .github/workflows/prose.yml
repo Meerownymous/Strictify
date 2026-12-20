@@ -1,0 +1,61 @@
+name: prose
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, edited, synchronize]
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  documents:
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/prose-check readme README.md docs/rules/*.md
+
+  description:
+    # An edit of the title alone leaves the text as it was, so it is checked no second time.
+    if: github.event_name != 'push' && (github.event.action != 'edited' || github.event.changes.body)
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # The body reaches the script as a file, so no word of it is read as a command.
+      BODY: ${{ github.event.issue.body || github.event.pull_request.body }}
+      KIND: ${{ github.event_name == 'issues' && 'issue' || 'pr' }}
+      NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+      - run: |
+          if ! scripts/prose-check "$KIND" "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/faults.txt"; then
+            { echo "This text leaves its form (Texts in AGENTS.md):"; echo; sed "s|^$RUNNER_TEMP/body.md: |- |" "$RUNNER_TEMP/faults.txt"; } > "$RUNNER_TEMP/comment.md"
+            gh "$KIND" comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+            exit 1
+          fi
+
+  title:
+    # An edit of the text alone leaves the title as it was, so it is checked no second time.
+    if: github.event_name != 'push' && (github.event.action != 'edited' || github.event.changes.title)
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # The title reaches the script as an argument, so no word of it is read as a command.
+      TITLE: ${{ github.event.issue.title || github.event.pull_request.title }}
+      KIND: ${{ github.event_name == 'issues' && 'issue' || 'pr' }}
+      NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if ! scripts/prose-check title "$TITLE" > "$RUNNER_TEMP/faults.txt"; then
+            { echo "This title leaves its form (Texts in AGENTS.md):"; echo; sed "s|^title: |- |" "$RUNNER_TEMP/faults.txt"; } > "$RUNNER_TEMP/comment.md"
+            gh "$KIND" comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+            exit 1
+          fi
