@@ -88,7 +88,7 @@ public sealed class ClassArgumentRuleTests
         );
 
     [Fact]
-    public void Rule_Fails() =>
+    public void Rule_FailsWithHarsh() =>
         Assert.Equal(
             DiagnosticSeverity.Error,
             new ClassArgumentRule()

@@ -80,7 +80,7 @@ public sealed class TestAssertionRuleTests
         );
 
     [Fact]
-    public void Rule_Fails() =>
+    public void Rule_FailsWithHarsh() =>
         Assert.Equal(
             DiagnosticSeverity.Error,
             new TestAssertionRule().SupportedDiagnostics[0].DefaultSeverity

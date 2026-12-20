@@ -41,7 +41,7 @@ public sealed class ReflectionRuleTests
         );
 
     [Fact]
-    public void Rule_Fails() =>
+    public void Rule_FailsWithHarsh() =>
         Assert.Equal(
             DiagnosticSeverity.Error,
             new ReflectionRule()

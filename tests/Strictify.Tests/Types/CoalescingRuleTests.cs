@@ -29,7 +29,7 @@ public sealed class CoalescingRuleTests
         );
 
     [Fact]
-    public void Rule_Fails() =>
+    public void Rule_FailsWithHarsh() =>
         Assert.Equal(
             DiagnosticSeverity.Error,
             new CoalescingRule()

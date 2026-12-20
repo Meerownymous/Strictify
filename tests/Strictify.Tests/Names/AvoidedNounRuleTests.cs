@@ -35,7 +35,7 @@ public sealed class AvoidedNounRuleTests
         );
 
     [Fact]
-    public void Rule_Fails() =>
+    public void Rule_FailsWithHarsh() =>
         Assert.Equal(
             DiagnosticSeverity.Error,
             new AvoidedNounRule().SupportedDiagnostics[0].DefaultSeverity

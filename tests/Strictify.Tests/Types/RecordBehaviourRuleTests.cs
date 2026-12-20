@@ -68,7 +68,7 @@ public sealed class RecordBehaviourRuleTests
         );
 
     [Fact]
-    public void Rule_Warns() =>
+    public void Rule_WarnsWithHarsh() =>
         Assert.Equal(
             DiagnosticSeverity.Warning,
             new RecordBehaviourRule()

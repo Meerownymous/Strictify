@@ -130,7 +130,7 @@ public sealed class PublicMemberRuleTests
         );
 
     [Fact]
-    public void Rule_Fails() =>
+    public void Rule_FailsWithHarsh() =>
         Assert.Equal(
             DiagnosticSeverity.Error,
             new PublicMemberRule()

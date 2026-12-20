@@ -67,7 +67,7 @@ public sealed class TypeTestRuleTests
         );
 
     [Fact]
-    public void Rule_Fails() =>
+    public void Rule_FailsWithHarsh() =>
         Assert.Equal(
             DiagnosticSeverity.Error,
             new TypeTestRule()
