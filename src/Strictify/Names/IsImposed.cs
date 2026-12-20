@@ -5,20 +5,19 @@ using Microsoft.CodeAnalysis;
 namespace Strictify.Names;
 
 /// <summary>Whether another declaration gives the name: a base class, an interface or the first half of a partial method.</summary>
-public sealed class IsImposed(ISymbol symbol) : IFact
+public sealed class IsImposed(ISymbol symbol) : FactEnvelope(() =>
+    symbol switch
+    {
+        IParameterSymbol { ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor, ContainingType: { IsRecord: true } record } } value =>
+            IsImposedValue(record, value.Name),
+        IParameterSymbol parameter => Originals(parameter.ContainingSymbol)
+            .SelectMany(Parameters)
+            .Any(original => original.Ordinal == parameter.Ordinal && original.Name == parameter.Name),
+        _ => Originals(symbol)
+            .Any()
+    }
+)
 {
-    public bool Holds() =>
-        symbol switch
-        {
-            IParameterSymbol { ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor, ContainingType: { IsRecord: true } record } } value =>
-                IsImposedValue(record, value.Name),
-            IParameterSymbol parameter => Originals(parameter.ContainingSymbol)
-                .SelectMany(Parameters)
-                .Any(original => original.Ordinal == parameter.Ordinal && original.Name == parameter.Name),
-            _ => Originals(symbol)
-                .Any()
-        };
-
     /// <summary>Whether an interface or a base record gives the value of a record its name.</summary>
     private static bool IsImposedValue(INamedTypeSymbol record, string name) =>
         record.GetMembers(name)

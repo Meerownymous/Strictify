@@ -6,21 +6,20 @@ using Microsoft.CodeAnalysis.Text;
 namespace Strictify.Layout;
 
 /// <summary>Whether the line of the token is that many levels deeper than the line of the other one.</summary>
-public sealed class IsDeeper(SyntaxToken token, SyntaxToken start, int levels, AnalyzerOptions options) : IFact
+public sealed class IsDeeper(SyntaxToken token, SyntaxToken start, int levels, AnalyzerOptions options) : FactEnvelope(() =>
+    // A line that begins with the text of a string has no depth to compare with.
+    BeginsInsideText(start) ||
+    Columns(
+        Indentation(token),
+        LevelColumns(token, options)
+    ) ==
+    Columns(
+        Indentation(start),
+        LevelColumns(start, options)
+    ) + levels * LevelColumns(start, options)
+)
 {
     private const int DEFAULT_LEVEL_COLUMNS = 4;
-
-    public bool Holds() =>
-        // A line that begins with the text of a string has no depth to compare with.
-        BeginsInsideText(start) ||
-        Columns(
-            Indentation(token),
-            LevelColumns(token, options)
-        ) ==
-        Columns(
-            Indentation(start),
-            LevelColumns(start, options)
-        ) + levels * LevelColumns(start, options);
 
     /// <summary>Whether the line of the token begins with the text of a string that spans lines, its closing quotes aside.</summary>
     private static bool BeginsInsideText(SyntaxToken token)

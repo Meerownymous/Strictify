@@ -6,12 +6,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Strictify.Flow;
 
 /// <summary>Whether the node assigns a variable or a member anywhere in it.</summary>
-public sealed class Assigns(SyntaxNode node) : IFact
+public sealed class Assigns(SyntaxNode node) : FactEnvelope(() =>
+    node.Evaluated()
+        .Any(IsAssigning)
+)
 {
-    public bool Holds() =>
-        node.Evaluated()
-            .Any(IsAssigning);
-
     private static bool IsAssigning(SyntaxNode node) =>
         node is AssignmentExpressionSyntax ||
         node is ArgumentListSyntax list && list.Arguments.Any(HandsOverAVariable) ||

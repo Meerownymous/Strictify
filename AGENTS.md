@@ -79,7 +79,7 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 | `trivia.IsDocComment()` | whether it is a doc comment, in a project without a documentation file too |
 | `new Lineage(type)` | a class and its base classes, nearest first |
 
-- A smart answers through one object, such as `IsTest`, an `IFact`, or `LineNumber`, an `IScalar<T>`.
+- A smart answers through one object that wears `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`.
 - An option's key begins with `strictify.` and is written in small letters. The page of its rule explains it.
 - A test hands its options to `ReportedIds` or `ReportedDiagnostics` as the lines of an `.editorconfig`.
 - A project without a documentation file reads `///` as an ordinary comment. `DocumentationMode.None` shows it to a test.

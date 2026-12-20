@@ -7,15 +7,14 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify;
 
 /// <summary>Whether the file is generated.</summary>
-public sealed class IsGenerated(SyntaxTree file, AnalyzerOptions options) : IFact
+public sealed class IsGenerated(SyntaxTree file, AnalyzerOptions options) : FactEnvelope(() =>
+    // The compiler reads the same signs: the option generated_code, the name of the file and its header.
+    options.AnalyzerConfigOptionsProvider.GetOptions(file)
+        .TryGetValue("generated_code", out var marked) && bool.TryParse(marked, out var generated)
+            ? generated
+            : HasGeneratedName(file) || HasGeneratedHeader(file)
+)
 {
-    public bool Holds() =>
-        // The compiler reads the same signs: the option generated_code, the name of the file and its header.
-        options.AnalyzerConfigOptionsProvider.GetOptions(file)
-            .TryGetValue("generated_code", out var marked) && bool.TryParse(marked, out var generated)
-                ? generated
-                : HasGeneratedName(file) || HasGeneratedHeader(file);
-
     private static bool HasGeneratedName(SyntaxTree file) =>
         Path.GetFileName(file.FilePath)
             .StartsWith("TemporaryGeneratedFile_", StringComparison.OrdinalIgnoreCase)
