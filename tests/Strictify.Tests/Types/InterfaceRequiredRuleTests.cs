@@ -1,0 +1,160 @@
+using Microsoft.CodeAnalysis.CSharp;
+using Strictify.Types;
+using Xunit;
+
+namespace Strictify.Tests.Types;
+
+public sealed class InterfaceRequiredRuleTests
+{
+    [Theory]
+    [InlineData("public sealed class Invoice { public string Number() => \"7\"; }")]
+    [InlineData("public readonly struct Invoice { public string Number() => \"7\"; }")]
+    public void Rule_ReportsAClassWithoutInterface(string snippet) =>
+        Assert.Equal(
+            ["STRICT1003"],
+            new ReportedIds(new InterfaceRequiredRule(), snippet)
+        );
+
+    [Theory]
+    [InlineData("public string Label() => Number;")]
+    [InlineData("public string Label => Number.ToUpper();")]
+    [InlineData("public static Invoice operator +(Invoice left, Invoice right) => left;")]
+    public void Rule_ReportsARecordWithBehaviourAndWithoutInterface(string member) =>
+        Assert.Equal(
+            ["STRICT1003"],
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                $$"""public sealed record Invoice(string Number) { {{member}} }"""
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsADerivedRecordWithBehaviourAndWithoutInterface() =>
+        Assert.Equal(
+            ["STRICT1003"],
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                """
+                public record Numbered(string Number);
+                public sealed record Invoice(string Number) : Numbered(Number) { public string Label() => Number; }
+                """
+            )
+        );
+
+    [Theory]
+    [InlineData("System.IDisposable", "public void Dispose() { }")]
+    [InlineData("System.IAsyncDisposable", "public System.Threading.Tasks.ValueTask DisposeAsync() => default;")]
+    [InlineData("System.IEquatable<Invoice>", "public bool Equals(Invoice other) => true;")]
+    [InlineData("System.IComparable<Invoice>", "public int CompareTo(Invoice other) => 0;")]
+    public void Rule_ReportsAClassWithNothingButAContractOfDotNet(string contract, string member) =>
+        Assert.Equal(
+            ["STRICT1003"],
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                $$"""public sealed class Invoice : {{contract}} { {{member}} }"""
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesAClassWithInterface() =>
+        Assert.Empty(
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                """
+                public interface INumber { string Number(); }
+                public sealed class InvoiceNumber : INumber { public string Number() => "7"; }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesAClassWithTheInterfaceOfItsBaseClass() =>
+        Assert.Empty(
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                "public sealed class PaymentDeclinedException : System.Exception { }"
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAClassWhoseBaseClassHasNoInterface() =>
+        Assert.Equal(
+            ["STRICT1003"],
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                "public sealed class InvoiceArguments : System.EventArgs { }"
+            )
+        );
+
+    [Theory]
+    [InlineData("public sealed record Invoice(string Number, int Total);")]
+    [InlineData("public readonly record struct Invoice(string Number, int Total);")]
+    [InlineData("public sealed record Invoice { public required string Number { get; init; } }")]
+    public void Rule_PassesARecordThatCarriesValues(string snippet) =>
+        Assert.Empty(
+            new ReportedIds(new InterfaceRequiredRule(), snippet)
+        );
+
+    [Fact]
+    public void Rule_PassesARecordThatAToolGaveBehaviour() =>
+        Assert.Empty(
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                [
+                    CSharpSyntaxTree.ParseText("public sealed partial record Invoice(string Number);", path: "Invoice.cs"),
+                    CSharpSyntaxTree.ParseText(
+                        "public sealed partial record Invoice { public string AsJson() => Number; }",
+                        path: "Invoice.g.cs"
+                    )
+                ]
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesATestClass() =>
+        Assert.Empty(
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                """
+                public sealed class InvoiceTests
+                {
+                    [Xunit.Fact]
+                    public void Invoice_IsNumbered() => Xunit.Assert.True(true);
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesATestClassThatInheritsItsTests() =>
+        Assert.Empty(
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                """
+                public abstract class InvoicesTests { [Xunit.Fact] public void Invoice_IsNumbered() { } }
+                public sealed class FileInvoicesTests : InvoicesTests { }
+                """
+            )
+        );
+
+    [Theory]
+    [InlineData("public sealed class InvoicedAttribute : System.Attribute { }")]
+    [InlineData("public ref struct Digits { public System.Span<char> Signs; }")]
+    [InlineData("public class Program { private static void Main() { } }")]
+    [InlineData("public static class TitleSmarts { public static string Shouted(this string title) => title.ToUpper(); }")]
+    [InlineData("public enum Payment { Open, Paid }")]
+    [InlineData("public delegate int Total(int net);")]
+    public void Rule_PassesWhatTheLanguageGivesNoInterface(string snippet) =>
+        Assert.Empty(
+            new ReportedIds(new InterfaceRequiredRule(), snippet)
+        );
+
+    [Theory]
+    [InlineData("System.Console.WriteLine();")]
+    [InlineData("System.Console.WriteLine(); public partial class Program { }")]
+    public void Rule_PassesTopLevelStatements(string snippet) =>
+        Assert.DoesNotContain(
+            "STRICT1003",
+            new ReportedIds(new InterfaceRequiredRule(), snippet)
+        );
+}
