@@ -1,0 +1,23 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
+
+namespace Strictify.Types;
+
+/// <summary>Reports every ! that overrules the compiler on a missing value.</summary>
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class NullForgivingRule() : RuleEnvelope(
+    "STRICT1024",
+    "No ! hides a null",
+    "Drop the '!', for it hides a null from the compiler. Check the value where it comes from, and answer a missing one with a OneOf.",
+    DiagnosticSeverity.Error,
+    (context, descriptor) => context.RegisterSyntaxNodeAction(
+        forgiving => forgiving.ReportDiagnostic(
+            Diagnostic.Create(
+                descriptor,
+                forgiving.Node.GetLocation()
+            )
+        ),
+        SyntaxKind.SuppressNullableWarningExpression
+    )
+);
