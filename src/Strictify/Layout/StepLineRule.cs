@@ -35,6 +35,7 @@ public sealed class StepLineRule() : RuleEnvelope(
 
     /// <summary>The text up to its first line break.</summary>
     private static string FirstLine(string text) =>
+        // A string may span lines, and a message is one line.
         text.Split('\r', '\n')
             .First();
 

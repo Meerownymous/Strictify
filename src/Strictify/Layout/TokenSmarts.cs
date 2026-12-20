@@ -11,7 +11,7 @@ public static class TokenSmarts
         new LineNumber(token)
             .Value();
 
-    /// <summary>Whether no other token is before this one on its line.</summary>
+    /// <summary>Whether the token is the first on its line.</summary>
     public static bool BeginsLine(this SyntaxToken token) =>
         new BeginsLine(token)
             .Holds();
@@ -26,7 +26,7 @@ public static class TokenSmarts
         new IsBelowClosingLine(token)
             .Holds();
 
-    /// <summary>Whether nothing but closing signs is before this one on its line.</summary>
+    /// <summary>Whether the closing sign has nothing but closing signs before it on its line.</summary>
     public static bool BeginsClosingLine(this SyntaxToken closingSign) =>
         new BeginsClosingLine(closingSign)
             .Holds();

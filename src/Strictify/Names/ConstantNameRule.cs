@@ -37,7 +37,7 @@ public sealed class ConstantNameRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the member has a name that its author chose; the members of an enumeration are left out.</summary>
+    /// <summary>Whether the member has a name that its author chose, outside an enumeration.</summary>
     private static bool IsNamedHere(ISymbol member) =>
         member.ContainingType.TypeKind != TypeKind.Enum
         && !member.IsImplicitlyDeclared

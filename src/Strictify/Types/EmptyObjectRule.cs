@@ -5,8 +5,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Types;
 
 /// <summary>
-/// A rule that reports a class or struct without members of its own; a test class, a listed one and one a package wants
-/// pass.
+/// A rule that reports a class or struct without members of its own, apart from a test class, a listed one and one a
+/// package wants.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EmptyObjectRule() : RuleEnvelope(

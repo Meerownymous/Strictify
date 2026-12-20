@@ -26,7 +26,7 @@ public static class StepSmarts
         new IsCalled(expression)
             .Holds();
 
-    /// <summary>Whether the expression gives a name as text.</summary>
+    /// <summary>Whether the call gives a name as text.</summary>
     public static bool IsNameOf(this InvocationExpressionSyntax call) =>
         new IsNameOf(call)
             .Holds();

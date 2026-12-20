@@ -15,7 +15,7 @@ public static class LanguageSmarts
         new HoldsEntryPoint(type)
             .Holds();
 
-    /// <summary>Whether the class is an attribute, which the language makes of one base class alone.</summary>
+    /// <summary>Whether the class is an attribute.</summary>
     public static bool IsAttribute(this INamedTypeSymbol type) =>
         new IsAttribute(type)
             .Holds();

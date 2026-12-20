@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Strictify.Layout;
 
-/// <summary>Whether no other token is before this one on its line.</summary>
+/// <summary>Whether the token is the first on its line.</summary>
 public sealed class BeginsLine(SyntaxToken token) : IFact
 {
     public bool Holds() =>

@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Strictify.Flow;
 
-/// <summary>Whether it reads an element, or a property or field that could change.</summary>
+/// <summary>Whether the node reads an element, or a property or field that could change.</summary>
 public sealed class ReadsState(SyntaxNode node, SemanticModel model) : IFact
 {
     public bool Holds() =>

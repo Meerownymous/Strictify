@@ -15,7 +15,7 @@ public static class LineSmarts
         new BeginsLine(expression.GetFirstToken())
             .Holds();
 
-    /// <summary>Whether a "." of the chain begins a line.</summary>
+    /// <summary>Whether the chain is broken, with a "." of it at the beginning of a line.</summary>
     public static bool AreBroken(this ChainLinks links) =>
         new AreBroken(links)
             .Holds();

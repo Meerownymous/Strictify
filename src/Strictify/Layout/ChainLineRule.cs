@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Layout;
 
 /// <summary>
-/// Reports, in a broken chain, a later call that shares its line, and a "." that is not one level deeper.
+/// A rule that reports, in a broken chain, a later call that shares its line, and a "." that is not one level deeper.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ChainLineRule() : RuleEnvelope(

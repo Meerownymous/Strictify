@@ -150,6 +150,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
         return !between.Any(node => node.Assigns()) &&
             !(between.Any(node => node.Acts()) && (value.Acts() || value.ReadsState(model))) &&
             !(value.Acts() && read.IsSkippable(statement)) &&
+            // A compound assignment reads its target ahead of the value.
             !(value.Awaits() && IsInCompoundAssignment(read));
     }
 

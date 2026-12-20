@@ -32,6 +32,7 @@ public sealed class ReflectionRule() : RuleEnvelope(
 
     /// <summary>Whether the method goes beyond the shape of a type.</summary>
     private static bool ActsOnAnInstance(IMethodSymbol method) =>
+        // The rest of reflection reads the shape of a type.
         method.ContainingType.ToDisplayString() switch
         {
             "System.Reflection.MethodBase" => method.Name is "Invoke",

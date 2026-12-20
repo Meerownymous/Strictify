@@ -5,7 +5,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Types;
 
 /// <summary>
-/// A rule that reports a static class without an extension method; one that starts the program or holds tests passes.
+/// A rule that reports a static class without an extension method, apart from one that starts the program or holds
+/// tests.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StaticClassRule() : RuleEnvelope(
@@ -20,7 +21,9 @@ public sealed class StaticClassRule() : RuleEnvelope(
 )
 {
     /// <summary>The kind of a block `extension(…)` of C# 14.</summary>
-    private const TypeKind EXTENSION_BLOCK = (TypeKind)14;
+    private const TypeKind EXTENSION_BLOCK =
+        // The compiler of these rules does not name that kind yet.
+        (TypeKind)14;
 
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {

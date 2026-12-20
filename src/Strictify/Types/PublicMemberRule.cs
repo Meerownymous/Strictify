@@ -81,7 +81,7 @@ public sealed class PublicMemberRule() : RuleEnvelope(
             .SelectMany(contract => contract.GetMembers())
             .Select(type.FindImplementationForInterfaceMember);
 
-    /// <summary>The members that an author can add to a class or struct; of a record, those with behaviour.</summary>
+    /// <summary>The members that an author can add to a class or struct, and those of a record with behaviour.</summary>
     private static IEnumerable<ISymbol> AuthoredMembers(INamedTypeSymbol type, AnalyzerOptions options) =>
         type.IsRecord
             ? new AuthoredBehaviour(type, options)

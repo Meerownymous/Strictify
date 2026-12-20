@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Strictify.Flow;
 
-/// <summary>Whether it awaits anywhere in it.</summary>
+/// <summary>Whether the node awaits anywhere in it.</summary>
 public sealed class Awaits(SyntaxNode node) : IFact
 {
     public bool Holds() =>

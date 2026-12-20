@@ -5,8 +5,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Types;
 
 /// <summary>
-/// A rule that reports a class or struct without an interface that names its role; a record of values and a test class
-/// pass.
+/// A rule that reports a class or struct without an interface that names its role, apart from a record of values and a
+/// test class.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceRequiredRule() : RuleEnvelope(

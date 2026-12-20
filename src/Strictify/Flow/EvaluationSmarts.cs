@@ -15,22 +15,22 @@ public static class EvaluationSmarts
         new IsNestedCallable(node)
             .Holds();
 
-    /// <summary>Whether it awaits anywhere in it.</summary>
+    /// <summary>Whether the node awaits anywhere in it.</summary>
     public static bool Awaits(this SyntaxNode node) =>
         new Awaits(node)
             .Holds();
 
-    /// <summary>Whether it calls, constructs, awaits or assigns something, which another piece of code could notice.</summary>
+    /// <summary>Whether the node calls, constructs, awaits or assigns something.</summary>
     public static bool Acts(this SyntaxNode node) =>
         new Acts(node)
             .Holds();
 
-    /// <summary>Whether it assigns a variable or a member anywhere in it.</summary>
+    /// <summary>Whether the node assigns a variable or a member anywhere in it.</summary>
     public static bool Assigns(this SyntaxNode node) =>
         new Assigns(node)
             .Holds();
 
-    /// <summary>Whether it reads an element, or a property or field that could change.</summary>
+    /// <summary>Whether the node reads an element, or a property or field that could change.</summary>
     public static bool ReadsState(this SyntaxNode node, SemanticModel model) =>
         new ReadsState(node, model)
             .Holds();
