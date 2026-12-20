@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Testing;
 
-/// <summary>Reports each member of a test class that is no test, whoever can see it.</summary>
+/// <summary>A rule that reports each member of a test class that is no test, whoever can see it.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TestClassRule() : RuleEnvelope(
     "STRICT5001",

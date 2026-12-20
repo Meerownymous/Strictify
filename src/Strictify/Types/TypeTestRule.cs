@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a type test, a pattern that names a type, and a call of GetType.</summary>
+/// <summary>A rule that reports a type test, a pattern that names a type, and a call of GetType.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeTestRule() : RuleEnvelope(
     "STRICT1022",

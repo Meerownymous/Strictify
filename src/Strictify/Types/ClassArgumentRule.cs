@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a class of the code as a type argument, and passes the classes of packages and of the SDK.</summary>
+/// <summary>
+/// A rule that reports a class of the code as a type argument, and passes the classes of packages and of the SDK.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ClassArgumentRule() : RuleEnvelope(
     "STRICT1019",

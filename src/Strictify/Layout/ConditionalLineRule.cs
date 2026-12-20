@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Layout;
 
 /// <summary>
-/// Reports a "?" or ":" of a broken conditional unless it begins a line one level deeper, two where the condition is a
+/// A rule that reports a "?" or ":" of a broken conditional unless it begins a line one level deeper, two under a
 /// broken chain.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]

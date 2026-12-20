@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Flow;
 
-/// <summary>Reports each return statement of a method, an accessor, a local function or a lambda beyond its first.</summary>
+/// <summary>
+/// A rule that reports each return statement of a method, an accessor, a local function or a lambda beyond its first.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleReturnRule() : RuleEnvelope(
     "STRICT3001",

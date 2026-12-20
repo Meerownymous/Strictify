@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports an interface that declares no method, property or event.</summary>
+/// <summary>A rule that reports an interface that declares no method, property or event.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MarkerInterfaceRule() : RuleEnvelope(
     "STRICT1006",

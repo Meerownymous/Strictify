@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports every null literal, one in a comparison included.</summary>
+/// <summary>A rule that reports every null literal, one in a comparison included.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NullLiteralRule() : RuleEnvelope(
     "STRICT1016",

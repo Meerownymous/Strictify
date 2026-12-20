@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a record whose author wrote a method, an operator or a property with a body.</summary>
+/// <summary>A rule that reports a record whose author wrote a method, an operator or a property with a body.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class RecordBehaviourRule() : RuleEnvelope(
     "STRICT1009",

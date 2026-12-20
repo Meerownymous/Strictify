@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Layout;
 
-/// <summary>Reports a "." or "?." that begins a line directly below a closing line.</summary>
+/// <summary>A rule that reports a "." or "?." that begins a line directly below a closing line.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ClosingLineRule() : RuleEnvelope(
     "STRICT2006",

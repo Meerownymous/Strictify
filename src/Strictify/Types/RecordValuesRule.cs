@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports an interface of the code that a record holds, directly or as an element.</summary>
+/// <summary>A rule that reports an interface of the code that a record holds, directly or as an element.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class RecordValuesRule() : RuleEnvelope(
     "STRICT1011",

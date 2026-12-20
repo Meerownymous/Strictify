@@ -4,7 +4,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Names;
 
-/// <summary>Reports a constant whose name holds a small letter, and any other member written in capitals.</summary>
+/// <summary>
+/// A rule that reports a constant whose name holds a small letter, and any other member written in capitals.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ConstantNameRule() : RuleEnvelope(
     "STRICT4002",

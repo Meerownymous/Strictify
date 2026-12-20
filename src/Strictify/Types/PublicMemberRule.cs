@@ -5,7 +5,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a public member that no interface defines, and a property that an interface declares.</summary>
+/// <summary>
+/// A rule that reports a public member that no interface defines, and a property that an interface declares.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class PublicMemberRule() : RuleEnvelope(
     "STRICT1010",

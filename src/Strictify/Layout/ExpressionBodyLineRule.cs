@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Layout;
 
 /// <summary>
-/// Reports an expression body whose "=&gt;" begins a line, whose "await" is below its "=&gt;", or whose broken chain or
-/// conditional begins behind the "=&gt;".
+/// A rule that reports an expression body whose "=&gt;" begins a line, whose "await" is below it, or whose broken chain
+/// or conditional shares its line.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ExpressionBodyLineRule() : RuleEnvelope(

@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a member of an interface that has a body.</summary>
+/// <summary>A rule that reports a member of an interface that has a body.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class DefaultImplementationRule() : RuleEnvelope(
     "STRICT1005",

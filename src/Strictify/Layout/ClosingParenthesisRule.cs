@@ -6,7 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Layout;
 
 /// <summary>
-/// Reports a ")" of a pair that spans lines, unless it begins its line at the indentation of the line of its "(".
+/// A rule that reports a ")" of a pair that spans lines, unless it begins its line at the indentation of the line of
+/// its "(".
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ClosingParenthesisRule() : RuleEnvelope(

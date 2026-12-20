@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Names;
 
-/// <summary>Reports a class that has the bare name of its interface or leaves out the noun of it.</summary>
+/// <summary>A rule that reports a class that has the bare name of its interface or leaves out the noun of it.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceNounRule() : RuleEnvelope(
     "STRICT4001",

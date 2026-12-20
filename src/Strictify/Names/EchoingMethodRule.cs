@@ -4,7 +4,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Names;
 
-/// <summary>Reports a method that gives back what it is handed and whose name repeats that, the change left out.</summary>
+/// <summary>
+/// A rule that reports a method that gives back what it is handed and whose name repeats that, the change left out.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EchoingMethodRule() : RuleEnvelope(
     "STRICT4006",
@@ -35,7 +37,7 @@ public sealed class EchoingMethodRule() : RuleEnvelope(
         && method.Name == result.BareName()
         && method.Parameters.Any(parameter => SymbolEqualityComparer.Default.Equals(parameter.Type, result));
 
-    /// <summary>What the caller holds once the task is done, the result itself where there is none.</summary>
+    /// <summary>The type a task yields, the type itself where it is no task.</summary>
     private static ITypeSymbol Awaited(ITypeSymbol result) =>
         result is INamedTypeSymbol { Name: "Task" or "ValueTask", Arity: 1 } task
             ? task.TypeArguments[0]

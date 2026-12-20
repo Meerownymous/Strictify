@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a static field, the one behind a static property included; a const passes.</summary>
+/// <summary>A rule that reports a static field, the one behind a static property included; a const passes.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StaticFieldRule() : RuleEnvelope(
     "STRICT1012",

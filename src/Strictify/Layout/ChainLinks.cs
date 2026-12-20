@@ -61,7 +61,7 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
         part.Parent is ConditionalAccessExpressionSyntax ||
         part.Parent is ExpressionSyntax whole && whole.IsLink() && whole.Receiver() == part;
 
-    /// <summary>Whether the start only names something, so that the first call joins it on its line.</summary>
+    /// <summary>Whether the start only names something, without a call.</summary>
     private static bool IsName(ExpressionSyntax start) =>
         start is SimpleNameSyntax or InstanceExpressionSyntax or PredefinedTypeSyntax or AliasQualifiedNameSyntax &&
         !start.IsCalled();

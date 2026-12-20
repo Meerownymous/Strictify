@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a cast and an as on an object, and passes the conversion of a value.</summary>
+/// <summary>A rule that reports a cast and an as on an object, and passes the conversion of a value.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CastRule() : RuleEnvelope(
     "STRICT1021",

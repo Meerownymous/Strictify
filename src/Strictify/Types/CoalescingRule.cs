@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports every ?? and every ??=.</summary>
+/// <summary>A rule that reports every ?? and every ??=.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CoalescingRule() : RuleEnvelope(
     "STRICT1023",

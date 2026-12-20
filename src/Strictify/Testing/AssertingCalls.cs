@@ -17,7 +17,7 @@ public sealed class AssertingCalls(Compilation compilation, SyntaxNode test) : I
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>The calls of a declaration, less those of its local functions, which count where they are called.</summary>
+    /// <summary>The calls of a declaration, those within its local functions left out.</summary>
     private static IEnumerable<InvocationExpressionSyntax> Calls(SyntaxNode declaration) =>
         declaration.DescendantNodes(node => node == declaration || node is not LocalFunctionStatementSyntax)
             .OfType<InvocationExpressionSyntax>();

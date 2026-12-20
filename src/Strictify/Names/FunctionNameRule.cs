@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Names;
 
-/// <summary>Reports a function that makes one thing of another and whose name leaves out either.</summary>
+/// <summary>A rule that reports a Func parameter or field whose name leaves out what it makes, or of what.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FunctionNameRule() : RuleEnvelope(
     "STRICT4005",
@@ -56,7 +56,7 @@ public sealed class FunctionNameRule() : RuleEnvelope(
         && madeType.SpecialType != SpecialType.System_Boolean
         && !IsTask(madeType);
 
-    /// <summary>What the caller holds once the task is done, the result itself where there is none.</summary>
+    /// <summary>The type a task yields, the type itself where it is no task.</summary>
     private static ITypeSymbol Awaited(ITypeSymbol result) =>
         result is INamedTypeSymbol { Arity: 1 } task && IsTask(task)
             ? task.TypeArguments[0]

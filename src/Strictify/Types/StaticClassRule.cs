@@ -4,7 +4,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a static class without an extension method; one that starts the program or holds tests passes.</summary>
+/// <summary>
+/// A rule that reports a static class without an extension method; one that starts the program or holds tests passes.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StaticClassRule() : RuleEnvelope(
     "STRICT1001",
@@ -17,7 +19,7 @@ public sealed class StaticClassRule() : RuleEnvelope(
     )
 )
 {
-    /// <summary>The kind of a block `extension(…)` of C# 14, which the compiler of these rules does not name yet.</summary>
+    /// <summary>The kind of a block `extension(…)` of C# 14.</summary>
     private const TypeKind EXTENSION_BLOCK = (TypeKind)14;
 
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)

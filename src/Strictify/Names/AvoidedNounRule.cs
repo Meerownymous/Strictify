@@ -5,7 +5,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Names;
 
-/// <summary>Reports a class, an interface or the like whose name ends in Handler, Producer or Factory.</summary>
+/// <summary>
+/// A rule that reports a class, an interface or the like whose name ends in Handler, Producer or Factory.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AvoidedNounRule() : RuleEnvelope(
     "STRICT4007",

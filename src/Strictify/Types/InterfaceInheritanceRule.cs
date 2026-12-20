@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports each interface that an interface inherits, the contracts of .NET left out.</summary>
+/// <summary>A rule that reports each interface that an interface inherits, the contracts of .NET left out.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceInheritanceRule() : RuleEnvelope(
     "STRICT1004",

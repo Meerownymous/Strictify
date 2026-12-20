@@ -5,7 +5,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a class that implements an interface by itself although the code holds an envelope for it.</summary>
+/// <summary>
+/// A rule that reports a class that implements an interface by itself although the code holds an envelope for it.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EnvelopeRule() : RuleEnvelope(
     "STRICT1020",
@@ -48,7 +50,7 @@ public sealed class EnvelopeRule() : RuleEnvelope(
                         );
     }
 
-    /// <summary>Whether the class is the envelope of the interface, and the reported class may derive from it.</summary>
+    /// <summary>Whether the class is the envelope of the interface, and this project may derive from it.</summary>
     private static bool IsWithinReach(INamedTypeSymbol candidate, INamedTypeSymbol contract, SymbolAnalysisContext context) =>
         IsEnvelope(candidate, contract) &&
         context.Compilation.IsSymbolAccessibleWithin(candidate, context.Compilation.Assembly);

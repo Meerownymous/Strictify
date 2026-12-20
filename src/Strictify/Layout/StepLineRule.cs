@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Layout;
 
-/// <summary>Reports a step that shares its line with another one.</summary>
+/// <summary>A rule that reports a step that shares its line with another one.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StepLineRule() : RuleEnvelope(
     "STRICT2005",
@@ -30,7 +30,7 @@ public sealed class StepLineRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>The text up to its first line break, for a string may span lines and a message is one line.</summary>
+    /// <summary>The text up to its first line break.</summary>
     private static string FirstLine(string text) =>
         text.Split('\r', '\n')
             .First();

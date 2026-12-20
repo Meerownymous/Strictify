@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports every ! that overrules the compiler on a missing value.</summary>
+/// <summary>A rule that reports every ! that overrules the compiler on a missing value.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NullForgivingRule() : RuleEnvelope(
     "STRICT1024",

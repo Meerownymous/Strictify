@@ -3,7 +3,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a public interface member and a public extension method without a doc comment.</summary>
+/// <summary>
+/// A rule that reports a public interface member and a public extension method without a doc comment.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MemberDocumentationRule() : RuleEnvelope(
     "STRICT1015",
@@ -55,7 +57,7 @@ public sealed class MemberDocumentationRule() : RuleEnvelope(
 
     private static bool IsOfAnInterface(ISymbol member) => member.ContainingType.TypeKind == TypeKind.Interface;
 
-    /// <summary>Whether it is the body of a partial method, whose declaration stands for both.</summary>
+    /// <summary>Whether it is the body of a partial method.</summary>
     private static bool IsPartialBody(IMethodSymbol method) =>
         method.PartialDefinitionPart is { };
 

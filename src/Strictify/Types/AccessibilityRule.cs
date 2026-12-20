@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports what is neither public nor private; an override, a finalizer and a primary constructor pass.</summary>
+/// <summary>
+/// A rule that reports what is neither public nor private; an override, a finalizer and a primary constructor pass.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AccessibilityRule() : RuleEnvelope(
     "STRICT1007",

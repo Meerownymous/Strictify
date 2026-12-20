@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a call that invokes, reads, writes or instantiates through reflection.</summary>
+/// <summary>A rule that reports a call that invokes, reads, writes or instantiates through reflection.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ReflectionRule() : RuleEnvelope(
     "STRICT1018",
@@ -30,7 +30,7 @@ public sealed class ReflectionRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the method goes beyond the shape of a type, which the rest of reflection reads.</summary>
+    /// <summary>Whether the method goes beyond the shape of a type.</summary>
     private static bool ActsOnAnInstance(IMethodSymbol method) =>
         method.ContainingType.ToDisplayString() switch
         {

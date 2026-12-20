@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Names;
 
-/// <summary>Reports a name of more than four words, the name of a test let pass.</summary>
+/// <summary>A rule that reports a name of more than four words, the name of a test let pass.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ShortNameRule() : NameRuleEnvelope(
     "STRICT4009",

@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Flow;
 
-/// <summary>Reports a local that is read once, where its value could be written in its place.</summary>
+/// <summary>A rule that reports a local that is read once, where its value could be written in its place.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleUseLocalRule() : RuleEnvelope(
     "STRICT3002",
@@ -150,7 +150,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
         return !between.Any(node => node.Assigns()) &&
             !(between.Any(node => node.Acts()) && (value.Acts() || value.ReadsState(model))) &&
             !(value.Acts() && read.IsSkippable(statement)) &&
-            !(value.Awaits() && IsAddedTo(read));
+            !(value.Awaits() && IsInCompoundAssignment(read));
     }
 
     /// <summary>What is evaluated after the value and ahead of the place.</summary>
@@ -164,8 +164,8 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
                     .Where(node => node.Span.End <= read.SpanStart)
             );
 
-    /// <summary>Whether a compound assignment such as += takes the value, which reads its target ahead of it.</summary>
-    private static bool IsAddedTo(IdentifierNameSyntax read) =>
+    /// <summary>Whether the place lies in a compound assignment such as +=.</summary>
+    private static bool IsInCompoundAssignment(IdentifierNameSyntax read) =>
         read.Ancestors()
             .Any(node => node is AssignmentExpressionSyntax && !node.IsKind(SyntaxKind.SimpleAssignmentExpression));
 }

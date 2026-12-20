@@ -38,11 +38,11 @@ public static class StepSmarts
     public static bool IsCalled(this ExpressionSyntax expression) =>
         expression.Parent is InvocationExpressionSyntax call && call.Expression == expression;
 
-    /// <summary>Whether the expression gives a name as text, which the compiler settles.</summary>
+    /// <summary>Whether the expression gives a name as text.</summary>
     public static bool IsNameOf(this InvocationExpressionSyntax call) =>
         call.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" };
 
-    /// <summary>Whether the expression is a value written down, which is no step of its own.</summary>
+    /// <summary>Whether the expression is a value the code spells out, such as a literal, a typeof or a nameof.</summary>
     public static bool IsSpelledOut(this ExpressionSyntax expression) =>
         expression is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax or TypeOfExpressionSyntax or
             SizeOfExpressionSyntax or DefaultExpressionSyntax ||

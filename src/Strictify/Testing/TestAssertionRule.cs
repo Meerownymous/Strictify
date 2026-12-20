@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Testing;
 
-/// <summary>Reports a test that asserts more than once.</summary>
+/// <summary>A rule that reports a test that asserts more than once.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TestAssertionRule() : RuleEnvelope(
     "STRICT5002",

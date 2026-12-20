@@ -60,7 +60,7 @@ public abstract class NameRuleEnvelope(
                 );
     }
 
-    /// <summary>Whether the declaration is the first written one, for each part of a partial class declares its name.</summary>
+    /// <summary>Whether the declaration holds the first authored place of its symbol.</summary>
     private static bool IsFirstAuthored(ISymbol symbol, SyntaxNodeAnalysisContext context) =>
         context.Node.GetLocation() is var declaration
         && symbol.AuthoredLocation(context.Options) is var first

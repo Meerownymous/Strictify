@@ -7,7 +7,7 @@ namespace Strictify;
 /// <summary>Facts about what stands between the words of the code.</summary>
 public static class TriviaSmarts
 {
-    /// <summary>Whether it is a doc comment, which a project without a documentation file reads as an ordinary one.</summary>
+    /// <summary>Whether the trivia is a doc comment, in a project without a documentation file too.</summary>
     public static bool IsDocComment(this SyntaxTrivia trivia) =>
         trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) ||
         trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia) ||

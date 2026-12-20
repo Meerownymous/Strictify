@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a read of a OneOf through its IsT, AsT or TryPickT members.</summary>
+/// <summary>A rule that reports a read of a OneOf through its IsT, AsT or TryPickT members.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class OneOfMatchRule() : RuleEnvelope(
     "STRICT1017",

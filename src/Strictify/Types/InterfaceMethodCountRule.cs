@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports an interface that declares more than five methods.</summary>
+/// <summary>A rule that reports an interface that declares more than five methods.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceMethodCountRule() : RuleEnvelope(
     "STRICT1013",

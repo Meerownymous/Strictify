@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Names;
 
-/// <summary>Reports a name that holds the word type, the media type of raw data let pass.</summary>
+/// <summary>A rule that reports a name that holds the word type, the media type of raw data let pass.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeWordNameRule() : NameRuleEnvelope(
     "STRICT4004",

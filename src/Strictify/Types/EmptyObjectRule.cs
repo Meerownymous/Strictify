@@ -4,7 +4,10 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a class or struct without a member of its own; a test class passes, and one that the project lists or a package marks.</summary>
+/// <summary>
+/// A rule that reports a class or struct without members of its own; a test class, a listed one and one a package wants
+/// pass.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EmptyObjectRule() : RuleEnvelope(
     "STRICT1008",
@@ -34,7 +37,7 @@ public sealed class EmptyObjectRule() : RuleEnvelope(
         type.TypeKind is TypeKind.Class or TypeKind.Struct && !type.IsStatic && !type.IsImplicitlyDeclared &&
         type.BaseType?.SpecialType is SpecialType.System_Object or SpecialType.System_ValueType;
 
-    /// <summary>Whether the class holds anything beside its constructors, what a tool adds to it included.</summary>
+    /// <summary>Whether the class holds anything beside its constructors, generated members included.</summary>
     private static bool Carries(INamedTypeSymbol type) =>
         type.GetMembers()
             .Any(member =>

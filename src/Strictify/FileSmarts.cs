@@ -9,7 +9,7 @@ namespace Strictify;
 /// <summary>Facts about a file of the code.</summary>
 public static class FileSmarts
 {
-    /// <summary>Whether a tool wrote the file, which the compiler tells by the same signs.</summary>
+    /// <summary>Whether the file is generated, by the signs that the compiler reads too.</summary>
     public static bool IsGenerated(this SyntaxTree file, AnalyzerOptions options) =>
         options.AnalyzerConfigOptionsProvider.GetOptions(file)
             .TryGetValue("generated_code", out var marked) && bool.TryParse(marked, out var generated)

@@ -9,7 +9,7 @@ namespace Strictify.Tests;
 public sealed class EditorConfigOptions(string lines) : AnalyzerConfigOptionsProvider
 #pragma warning restore STRICT1003
 {
-    /// <summary>The lines that name a property of the build, which the compiler hands over for the whole project.</summary>
+    /// <summary>The build_property lines, as options of the whole project.</summary>
     public override AnalyzerConfigOptions GlobalOptions =>
         new ConfigOptions(Configs().GlobalConfigOptions.AnalyzerOptions);
 

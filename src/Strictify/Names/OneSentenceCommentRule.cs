@@ -7,7 +7,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Names;
 
-/// <summary>Reports a doc comment of several sentences, of over twenty-five words or with "the given" twice.</summary>
+/// <summary>
+/// A rule that reports a doc comment of several sentences, of over twenty-five words or with "the given" twice.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class OneSentenceCommentRule() : CommentRuleEnvelope(
     "STRICT4008",

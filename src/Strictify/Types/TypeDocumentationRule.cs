@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a public type without a doc comment, and passes a test class.</summary>
+/// <summary>A rule that reports a public type without a doc comment, and passes a test class.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeDocumentationRule() : RuleEnvelope(
     "STRICT1014",
