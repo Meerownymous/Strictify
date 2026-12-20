@@ -28,7 +28,7 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
                     .Where(contract =>
                         GivesNoun(contract)
                         && !IsNamedAfter(type, contract)
-                        && !IsBroughtByPackage(type, contract, context)
+                        && !IsBroughtByPackage(type, contract, context.Compilation, context.Options)
                         && !new ListedNames(context.Options, place, "strictify.interfaces_without_noun")
                             .Contains(contract.Name)
                     ).GroupBy(Noun)
@@ -78,13 +78,18 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
             );
 
     /// <summary>Whether the interface arrives only through a base class of a package that is no envelope.</summary>
-    private static bool IsBroughtByPackage(INamedTypeSymbol type, INamedTypeSymbol contract, SymbolAnalysisContext context) =>
+    private static bool IsBroughtByPackage(
+        INamedTypeSymbol type,
+        INamedTypeSymbol contract,
+        Compilation compilation,
+        AnalyzerOptions options
+    ) =>
         !new Lineage(type)
-            .TakeWhile(ancestor => ancestor.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options))
+            .TakeWhile(ancestor => ancestor.ContainingAssembly.IsOfTheCode(compilation, options))
             .Any(ancestor => ancestor.Interfaces.Contains(contract, SymbolEqualityComparer.Default))
         // Whoever wears an envelope chose its interface.
         && !new Lineage(type)
-            .First(ancestor => !ancestor.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options))
+            .First(ancestor => !ancestor.ContainingAssembly.IsOfTheCode(compilation, options))
             .Name
             .EndsWith("Envelope", StringComparison.Ordinal);
 

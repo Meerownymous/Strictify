@@ -38,7 +38,7 @@ public sealed class EnvelopeRule() : RuleEnvelope(
         if (type.TypeKind is TypeKind.Class or TypeKind.Struct)
             foreach (var contract in type.Interfaces.Select(implemented => implemented.OriginalDefinition))
                 foreach (var envelope in
-                    envelopes.Where(candidate => IsWithinReach(candidate, contract, context))
+                    envelopes.Where(candidate => IsWithinReach(candidate, contract, context.Compilation))
                         .Take(1)
                 )
                     if (!Wears(type, contract) && !DoesGenericWork(type, contract, envelope))
@@ -54,9 +54,9 @@ public sealed class EnvelopeRule() : RuleEnvelope(
     }
 
     /// <summary>Whether the class is the envelope of the interface, and this project may derive from it.</summary>
-    private static bool IsWithinReach(INamedTypeSymbol candidate, INamedTypeSymbol contract, SymbolAnalysisContext context) =>
+    private static bool IsWithinReach(INamedTypeSymbol candidate, INamedTypeSymbol contract, Compilation compilation) =>
         IsEnvelope(candidate, contract) &&
-        context.Compilation.IsSymbolAccessibleWithin(candidate, context.Compilation.Assembly);
+        compilation.IsSymbolAccessibleWithin(candidate, compilation.Assembly);
 
     /// <summary>Whether the class is the envelope of the interface or derives from it.</summary>
     private static bool Wears(INamedTypeSymbol type, INamedTypeSymbol contract) =>

@@ -27,7 +27,7 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
         foreach (var argument in list.Arguments.Where(_ => !list.IsPartOfStructuredTrivia()))
             if (context.SemanticModel.GetTypeInfo(argument).Type is { TypeKind: TypeKind.Class, IsRecord: false } type &&
                 type.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options) &&
-                !IsNamedByItself(type, argument, context) &&
+                !IsNamedByItself(type, argument, context.ContainingSymbol) &&
                 !IsClassByLaw(type)
             )
                 context.ReportDiagnostic(
@@ -40,10 +40,10 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
     }
 
     /// <summary>Whether the class names itself among what it implements, as a class with IEquatable does.</summary>
-    private static bool IsNamedByItself(ITypeSymbol type, TypeSyntax argument, SyntaxNodeAnalysisContext context) =>
+    private static bool IsNamedByItself(ITypeSymbol type, TypeSyntax argument, ISymbol? declaration) =>
         argument.Ancestors()
             .Any(ancestor => ancestor.IsKind(SyntaxKind.BaseList) || ancestor.IsKind(SyntaxKind.ExplicitInterfaceSpecifier))
-        && context.ContainingSymbol is { } holder
+        && declaration is { } holder
         && new[] { holder, holder.ContainingType }
             .Contains(type, SymbolEqualityComparer.Default);
 

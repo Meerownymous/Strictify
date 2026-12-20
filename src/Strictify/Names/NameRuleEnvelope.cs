@@ -47,7 +47,7 @@ public abstract class NameRuleEnvelope(
     )
     {
         if (context.SemanticModel.GetDeclaredSymbol(context.Node, context.CancellationToken) is { } symbol
-            && IsFirstAuthored(symbol, context)
+            && IsFirstAuthored(symbol, context.Node.GetLocation(), context.Options)
             && !symbol.IsImposed()
         )
             foreach (var fault in nameAsFaults(symbol))
@@ -61,9 +61,8 @@ public abstract class NameRuleEnvelope(
     }
 
     /// <summary>Whether the declaration holds the first authored place of its symbol.</summary>
-    private static bool IsFirstAuthored(ISymbol symbol, SyntaxNodeAnalysisContext context) =>
-        context.Node.GetLocation() is var declaration
-        && symbol.AuthoredLocation(context.Options) is var first
+    private static bool IsFirstAuthored(ISymbol symbol, Location declaration, AnalyzerOptions options) =>
+        symbol.AuthoredLocation(options) is var first
         && declaration.SourceTree == first.SourceTree
         && declaration.SourceSpan.Contains(first.SourceSpan);
 }

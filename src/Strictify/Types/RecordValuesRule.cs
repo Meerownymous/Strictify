@@ -25,7 +25,7 @@ public sealed class RecordValuesRule() : RuleEnvelope(
             foreach (var member in type.GetMembers())
                 foreach (var behaving in
                     HeldTypes(member)
-                        .Where(part => IsBehaving(context, part))
+                        .Where(part => IsBehaving(part, context.Compilation, context.Options))
                         .Take(1)
                 )
                     context.ReportDiagnostic(
@@ -60,7 +60,7 @@ public sealed class RecordValuesRule() : RuleEnvelope(
             }
         ).Prepend(type);
 
-    private static bool IsBehaving(SymbolAnalysisContext context, ITypeSymbol type) =>
+    private static bool IsBehaving(ITypeSymbol type, Compilation compilation, AnalyzerOptions options) =>
         type.TypeKind == TypeKind.Interface &&
-        type.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options);
+        type.ContainingAssembly.IsOfTheCode(compilation, options);
 }

@@ -23,7 +23,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     private static void Report(SyntaxNodeAnalysisContext context, LocalDeclarationStatementSyntax statement, DiagnosticDescriptor descriptor)
     {
         if (!statement.IsConst && statement.UsingKeyword.IsKind(SyntaxKind.None))
-            foreach (var local in statement.Declaration.Variables.Where(local => IsReplaceable(context, statement, local)))
+            foreach (var local in statement.Declaration.Variables.Where(local => IsReplaceable(context.SemanticModel, statement, local)))
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
@@ -33,16 +33,16 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
                 );
     }
 
-    /// <summary>Whether the local is given a value and read once, at a place where the value could be written.</summary>
-    private static bool IsReplaceable(SyntaxNodeAnalysisContext context, LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
+    /// <summary>Whether the local is given a value and read once, at a place where the value could stand.</summary>
+    private static bool IsReplaceable(SemanticModel model, LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
         local.Initializer is { Value: { } value } &&
-        KeepsItsType(context.SemanticModel, value) &&
+        KeepsItsType(model, value) &&
         !IsInDisabledCode(statement, local) &&
-        Reads(context.SemanticModel, statement, local) is { Count: 1 } reads &&
+        Reads(model, statement, local) is { Count: 1 } reads &&
         IsReached(statement, value, reads[0]) &&
-        !IsVariable(context.SemanticModel, value, reads[0]) &&
+        !IsVariable(model, value, reads[0]) &&
         FitsThePlace(value, reads[0]) &&
-        IsStill(context.SemanticModel, statement, local, value, reads[0]);
+        IsStill(model, statement, local, value, reads[0]);
 
     /// <summary>Whether the value has the type of the local by itself, as a lambda or a converted number has not.</summary>
     private static bool KeepsItsType(SemanticModel model, ExpressionSyntax value) =>
