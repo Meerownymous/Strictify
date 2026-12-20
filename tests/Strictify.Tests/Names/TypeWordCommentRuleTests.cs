@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Strictify.Tests.Names;
 
-public sealed class PlainCommentRuleTests
+public sealed class TypeWordCommentRuleTests
 {
     [Theory]
     [InlineData("/// <summary>A draft of one entity type.</summary>")]
@@ -16,7 +16,7 @@ public sealed class PlainCommentRuleTests
     public void Rule_ReportsADocCommentThatTakesTheCompilersView(string comment) =>
         Assert.Equal(
             ["STRICT4003"],
-            new ReportedIds(new PlainCommentRule(), $"{comment}\npublic class Plan<T> {{ }}")
+            new ReportedIds(new TypeWordCommentRule(), $"{comment}\npublic class Plan<T> {{ }}")
         );
 
     [Theory]
@@ -33,7 +33,7 @@ public sealed class PlainCommentRuleTests
     [InlineData("//// The type of the invoice.")]
     public void Rule_PassesADocCommentThatSpeaksOfTheThing(string comment) =>
         Assert.Empty(
-            new ReportedIds(new PlainCommentRule(), $"{comment}\npublic class Plan {{ }}")
+            new ReportedIds(new TypeWordCommentRule(), $"{comment}\npublic class Plan {{ }}")
         );
 
     [Theory]
@@ -45,7 +45,7 @@ public sealed class PlainCommentRuleTests
         Assert.Equal(
             count,
             new ReportedIds(
-                new PlainCommentRule(),
+                new TypeWordCommentRule(),
                 [
                     CSharpSyntaxTree.ParseText(
                         snippet,

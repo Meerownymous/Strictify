@@ -7,7 +7,7 @@ namespace Strictify.Names;
 
 /// <summary>Reports a name that holds the word type, the media type of raw data let pass.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class PlainNameRule() : NameRuleEnvelope(
+public sealed class TypeWordNameRule() : NameRuleEnvelope(
     "STRICT4004",
     "A name leaves the word type out",
     "'{0}' speaks of a type. Name the thing itself: what an 'IInvoice[] types' holds are 'invoices'.",

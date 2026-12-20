@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Strictify.Tests.Names;
 
-public sealed class PlainNameRuleTests
+public sealed class TypeWordNameRuleTests
 {
     [Theory]
     [InlineData("public class Plan(string[] types) { }")]
@@ -23,7 +23,7 @@ public sealed class PlainNameRuleTests
     public void Rule_ReportsANameThatTakesTheCompilersView(string snippet) =>
         Assert.Equal(
             ["STRICT4004"],
-            new ReportedIds(new PlainNameRule(), snippet)
+            new ReportedIds(new TypeWordNameRule(), snippet)
         );
 
     [Theory]
@@ -39,7 +39,7 @@ public sealed class PlainNameRuleTests
     [InlineData("public class Plan { public System.Type Draw() => typeof(int).DeclaringType!; }")]
     public void Rule_PassesANameOfTheThing(string snippet) =>
         Assert.Empty(
-            new ReportedIds(new PlainNameRule(), snippet)
+            new ReportedIds(new TypeWordNameRule(), snippet)
         );
 
     [Theory]
@@ -52,7 +52,7 @@ public sealed class PlainNameRuleTests
     [InlineData("public partial class TypePlan { } public partial class TypePlan { }")]
     public void Rule_ReportsATakenNameOnlyWhereItWasChosen(string snippet) =>
         Assert.Single(
-            new ReportedIds(new PlainNameRule(), snippet)
+            new ReportedIds(new TypeWordNameRule(), snippet)
         );
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class PlainNameRuleTests
         Assert.Equal(
             ["Plan.cs"],
             new ReportedDiagnostics(
-                new PlainNameRule(),
+                new TypeWordNameRule(),
                 [
                     CSharpSyntaxTree.ParseText("public partial class TypePlan { }", path: "Plan.g.cs"),
                     CSharpSyntaxTree.ParseText("public partial class TypePlan { }", path: "Plan.cs")
