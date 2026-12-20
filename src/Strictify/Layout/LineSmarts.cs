@@ -12,7 +12,7 @@ public static class LineSmarts
 
     /// <summary>Whether nothing is before the expression on its line.</summary>
     public static bool BeginsLine(this ExpressionSyntax expression) =>
-        new BeginsLine(expression.GetFirstToken())
+        new BeginsLine(expression)
             .Holds();
 
     /// <summary>Whether the chain is broken, with a "." of it at the beginning of a line.</summary>
