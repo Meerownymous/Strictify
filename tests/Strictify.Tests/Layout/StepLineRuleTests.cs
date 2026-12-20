@@ -409,7 +409,7 @@ public sealed class StepLineRuleTests
         );
 
     [Fact]
-    public void Rule_PassesCallsOnAWrittenValue() =>
+    public void Rule_PassesCallsOnASpelledOutValue() =>
         Assert.Empty(
             new ReportedIds(
                 new StepLineRule(),

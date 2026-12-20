@@ -21,14 +21,14 @@ public sealed class ShortNameRule() : NameRuleEnvelope(
     private static IEnumerable<object[]> Faults(ISymbol symbol)
     {
         var count = new NameWords(
-            Counted(symbol)
+            CountedName(symbol)
         ).Count();
         if (count > MAX_WORDS && !symbol.IsTest())
             yield return new object[] { symbol.Name, Kind(symbol), count };
     }
 
     /// <summary>The part of the name whose words count, the I of an interface and the Tests of a test class left out.</summary>
-    private static string Counted(ISymbol symbol) =>
+    private static string CountedName(ISymbol symbol) =>
         symbol switch
         {
             INamedTypeSymbol { TypeKind: TypeKind.Class } type when type.Name.EndsWith("Tests", StringComparison.Ordinal) =>

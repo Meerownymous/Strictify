@@ -43,7 +43,7 @@ public sealed class ConstantNameRuleTests
     [Theory]
     [InlineData("public abstract class Log { public abstract string SQL(); } public class FileLog : Log { public override string SQL() => \"\"; }")]
     [InlineData("public interface ILog { string SQL(); } public class FileLog : ILog { public string SQL() => \"\"; }")]
-    public void Rule_ReportsATakenNameOnlyWhereItWasChosen(string snippet) =>
+    public void Rule_ReportsAnImposedNameOnlyWhereItWasChosen(string snippet) =>
         Assert.Single(
             new ReportedIds(new ConstantNameRule(), snippet)
         );

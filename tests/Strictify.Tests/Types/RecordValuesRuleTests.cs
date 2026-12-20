@@ -69,7 +69,7 @@ public sealed class RecordValuesRuleTests
         );
 
     [Fact]
-    public void Rule_PassesTheReadOnlyCollectionsOfTheSystem() =>
+    public void Rule_PassesTheReadOnlyCollectionsOfDotNet() =>
         Assert.Empty(
             new ReportedIds(
                 new RecordValuesRule(),

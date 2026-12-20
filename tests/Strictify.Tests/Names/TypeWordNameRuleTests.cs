@@ -50,13 +50,13 @@ public sealed class TypeWordNameRuleTests
     [InlineData("public record Plan(string EntityType); public record FilePlan(string EntityType) : Plan(EntityType);")]
     [InlineData("public partial class Plan { public partial void DrawType(); public partial void DrawType() { } }")]
     [InlineData("public partial class TypePlan { } public partial class TypePlan { }")]
-    public void Rule_ReportsATakenNameOnlyWhereItWasChosen(string snippet) =>
+    public void Rule_ReportsAnImposedNameOnlyWhereItWasChosen(string snippet) =>
         Assert.Single(
             new ReportedIds(new TypeWordNameRule(), snippet)
         );
 
     [Fact]
-    public void Rule_ReportsAWrittenPartBehindAGeneratedOne() =>
+    public void Rule_ReportsAnAuthoredPartBehindAGeneratedOne() =>
         Assert.Equal(
             ["Plan.cs"],
             new ReportedDiagnostics(

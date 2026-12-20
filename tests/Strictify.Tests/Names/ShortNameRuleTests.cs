@@ -47,7 +47,7 @@ public sealed class ShortNameRuleTests
     [InlineData("public interface IShop { void DrawLatestOrdersByCustomer(); } public class PostgresShop : IShop { void IShop.DrawLatestOrdersByCustomer() { } }")]
     [InlineData("public interface IShop { event System.Action OrderOfPayingCustomerDrawn; } public class PostgresShop : IShop { public event System.Action OrderOfPayingCustomerDrawn { add { } remove { } } }")]
     [InlineData("public partial class PostgresInvoicesByCustomerQuery { } public partial class PostgresInvoicesByCustomerQuery { }")]
-    public void Rule_ReportsATakenNameOnlyWhereItWasChosen(string snippet) =>
+    public void Rule_ReportsAnImposedNameOnlyWhereItWasChosen(string snippet) =>
         Assert.Single(
             new ReportedIds(new ShortNameRule(), snippet)
         );

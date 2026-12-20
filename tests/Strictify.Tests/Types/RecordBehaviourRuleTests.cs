@@ -53,7 +53,7 @@ public sealed class RecordBehaviourRuleTests
         );
 
     [Fact]
-    public void Rule_PassesWhatAToolAddsToARecord() =>
+    public void Rule_PassesWhatAGeneratedFileAddsToARecord() =>
         Assert.Empty(
             new ReportedIds(
                 new RecordBehaviourRule(),

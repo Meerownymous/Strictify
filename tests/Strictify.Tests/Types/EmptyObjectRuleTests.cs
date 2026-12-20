@@ -80,7 +80,7 @@ public sealed class EmptyObjectRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAClassThatAToolFills() =>
+    public void Rule_PassesAClassThatAGeneratedFileFills() =>
         Assert.Empty(
             new ReportedIds(
                 new EmptyObjectRule(),

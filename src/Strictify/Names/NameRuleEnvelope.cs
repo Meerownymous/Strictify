@@ -47,7 +47,7 @@ public abstract class NameRuleEnvelope(
     )
     {
         if (context.SemanticModel.GetDeclaredSymbol(context.Node, context.CancellationToken) is { } symbol
-            && IsFirstWritten(symbol, context)
+            && IsFirstAuthored(symbol, context)
             && !symbol.IsImposed()
         )
             foreach (var fault in nameAsFaults(symbol))
@@ -61,7 +61,7 @@ public abstract class NameRuleEnvelope(
     }
 
     /// <summary>Whether the declaration is the first written one, for each part of a partial class declares its name.</summary>
-    private static bool IsFirstWritten(ISymbol symbol, SyntaxNodeAnalysisContext context) =>
+    private static bool IsFirstAuthored(ISymbol symbol, SyntaxNodeAnalysisContext context) =>
         context.Node.GetLocation() is var declaration
         && symbol.AuthoredLocation(context.Options) is var first
         && declaration.SourceTree == first.SourceTree

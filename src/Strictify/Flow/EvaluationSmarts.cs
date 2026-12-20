@@ -9,12 +9,12 @@ namespace Strictify.Flow;
 /// <summary>What happens when a piece of code is evaluated.</summary>
 public static class EvaluationSmarts
 {
-    /// <summary>The node and all it holds, apart from the bodies of functions, which run later.</summary>
+    /// <summary>The node and all it holds, the bodies of nested callables left out.</summary>
     public static IEnumerable<SyntaxNode> Evaluated(this SyntaxNode node) =>
-        node.DescendantNodesAndSelf(part => !part.IsFunction());
+        node.DescendantNodesAndSelf(part => !part.IsNestedCallable());
 
     /// <summary>Whether the node is a lambda, an anonymous method or a local function.</summary>
-    public static bool IsFunction(this SyntaxNode node) =>
+    public static bool IsNestedCallable(this SyntaxNode node) =>
         node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax;
 
     /// <summary>Whether it awaits anywhere in it.</summary>
@@ -22,18 +22,18 @@ public static class EvaluationSmarts
         node.DescendantNodesAndSelf()
             .Any(part => part is AwaitExpressionSyntax);
 
-    /// <summary>Whether it calls, constructs, awaits or writes something, which another piece of code could notice.</summary>
+    /// <summary>Whether it calls, constructs, awaits or assigns something, which another piece of code could notice.</summary>
     public static bool Acts(this SyntaxNode node) =>
         node.Evaluated()
             .Any(part =>
                 part is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax or AwaitExpressionSyntax ||
-                part.IsWriting()
+                part.IsAssigning()
             );
 
-    /// <summary>Whether it writes a variable or a member anywhere in it.</summary>
-    public static bool Writes(this SyntaxNode node) =>
+    /// <summary>Whether it assigns a variable or a member anywhere in it.</summary>
+    public static bool Assigns(this SyntaxNode node) =>
         node.Evaluated()
-            .Any(IsWriting);
+            .Any(IsAssigning);
 
     /// <summary>Whether it reads an element, or a property or field that could change.</summary>
     public static bool ReadsState(this SyntaxNode node, SemanticModel model) =>
@@ -61,7 +61,7 @@ public static class EvaluationSmarts
                 }
             );
 
-    private static bool IsWriting(this SyntaxNode node) =>
+    private static bool IsAssigning(this SyntaxNode node) =>
         node is AssignmentExpressionSyntax ||
         node is ArgumentListSyntax list && list.Arguments.Any(HandsOverAVariable) ||
         node.IsKind(SyntaxKind.PreIncrementExpression) ||
@@ -74,6 +74,6 @@ public static class EvaluationSmarts
         argument.RefKindKeyword.Kind() is SyntaxKind.RefKeyword or SyntaxKind.OutKeyword &&
         argument.Expression is not DeclarationExpressionSyntax;
 
-    private static bool IsShortCut(SyntaxKind binary) =>
-        binary is SyntaxKind.LogicalAndExpression or SyntaxKind.LogicalOrExpression or SyntaxKind.CoalesceExpression;
+    private static bool IsShortCut(SyntaxKind binaryKind) =>
+        binaryKind is SyntaxKind.LogicalAndExpression or SyntaxKind.LogicalOrExpression or SyntaxKind.CoalesceExpression;
 }

@@ -21,9 +21,9 @@ public sealed class LanguageSmartsTests
     [Theory]
     [InlineData("public class InvoicedAttribute : System.ComponentModel.DisplayNameAttribute { }", true)]
     [InlineData("public class InvoicedAttribute { }", false)]
-    public void IsAttribute_AsksForTheBaseClass(string snippet, bool attribute) =>
+    public void IsAttribute_AsksForTheBaseClass(string snippet, bool deriving) =>
         Assert.Equal(
-            attribute,
+            deriving,
             new SnippetDeclarations(snippet)
                 .Single()
                 .IsAttribute()

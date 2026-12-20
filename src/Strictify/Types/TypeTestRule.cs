@@ -29,7 +29,7 @@ public sealed class TypeTestRule() : RuleEnvelope(
             OperationKind.Invocation
         );
         context.RegisterSyntaxNodeAction(
-            pattern => ReportRecursive(pattern, (RecursivePatternSyntax)pattern.Node, descriptor),
+            pattern => ReportRecursivePattern(pattern, (RecursivePatternSyntax)pattern.Node, descriptor),
             SyntaxKind.RecursivePattern
         );
     }
@@ -63,7 +63,7 @@ public sealed class TypeTestRule() : RuleEnvelope(
             Report(context, descriptor);
     }
 
-    private static void ReportRecursive(SyntaxNodeAnalysisContext context, RecursivePatternSyntax pattern, DiagnosticDescriptor descriptor)
+    private static void ReportRecursivePattern(SyntaxNodeAnalysisContext context, RecursivePatternSyntax pattern, DiagnosticDescriptor descriptor)
     {
         if (pattern.Type is { })
             context.ReportDiagnostic(

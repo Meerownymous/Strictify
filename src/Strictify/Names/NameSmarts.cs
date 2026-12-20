@@ -41,12 +41,12 @@ public static class NameSmarts
 
     /// <summary>The members that the member overrides, implements or completes.</summary>
     private static IEnumerable<ISymbol> Originals(ISymbol member) =>
-        Overridden(member)
+        ExplicitOriginals(member)
             .Concat(
-                Implemented(member)
+                ImplicitOriginals(member)
             );
 
-    private static IEnumerable<ISymbol> Overridden(ISymbol member) =>
+    private static IEnumerable<ISymbol> ExplicitOriginals(ISymbol member) =>
         member switch
         {
             IMethodSymbol method => method.ExplicitInterfaceImplementations
@@ -68,7 +68,7 @@ public static class NameSmarts
         };
 
     /// <summary>The interface members that the member implements under their own name.</summary>
-    private static IEnumerable<ISymbol> Implemented(ISymbol member) =>
+    private static IEnumerable<ISymbol> ImplicitOriginals(ISymbol member) =>
         member.ContainingType is { } type
             ? type.AllInterfaces
                 .SelectMany(contract => contract.GetMembers(member.Name))

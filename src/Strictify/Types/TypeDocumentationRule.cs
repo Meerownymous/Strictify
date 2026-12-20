@@ -20,7 +20,7 @@ public sealed class TypeDocumentationRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        if (type.IsPubliclyVisible() && IsWritten(type, context.Options) && !type.IsDocumented() && !type.IsTestClass())
+        if (type.IsPubliclyVisible() && IsAuthored(type, context.Options) && !type.IsDocumented() && !type.IsTestClass())
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -31,7 +31,7 @@ public sealed class TypeDocumentationRule() : RuleEnvelope(
     }
 
     /// <summary>Whether an author declared the type by its name.</summary>
-    private static bool IsWritten(INamedTypeSymbol type, AnalyzerOptions options) =>
+    private static bool IsAuthored(INamedTypeSymbol type, AnalyzerOptions options) =>
         // An extension block of C# 14 is a type without a name.
         type.CanBeReferencedByName &&
         type.DeclaringSyntaxReferences

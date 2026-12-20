@@ -24,7 +24,7 @@ public sealed class StaticFieldRule() : RuleEnvelope(
             type.GetMembers()
                 .OfType<IFieldSymbol>()
                 .Where(field => field.IsStatic && !field.IsConst)
-                .SelectMany(Written)
+                .SelectMany(AuthoredMember)
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
@@ -35,8 +35,8 @@ public sealed class StaticFieldRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>What an author wrote of the field: the property or the event that it stands behind, else the field.</summary>
-    private static IEnumerable<ISymbol> Written(IFieldSymbol field) =>
+    /// <summary>The property or event that the field backs, else the field.</summary>
+    private static IEnumerable<ISymbol> AuthoredMember(IFieldSymbol field) =>
         new[] { field.AssociatedSymbol, field }
             .OfType<ISymbol>()
             .Take(1);

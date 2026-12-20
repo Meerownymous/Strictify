@@ -21,7 +21,7 @@ A local stays where its value cannot go:
 
 | What | Example |
 | --- | --- |
-| a local read twice, written again or handed over by `ref` | `total += tax` |
+| a local read twice, assigned again or handed over by `ref` | `total += tax` |
 | a `const`, and a declaration with `using` | `using var file = …` |
 | a place that runs several times, or later | a loop, a lambda, a query |
 | a place in a block, a `try` or a `lock` of its own | `if (isPaid) { … }` |

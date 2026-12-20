@@ -16,14 +16,14 @@ public sealed class InterfaceNounRuleTests
     [InlineData("IOrders", "Reorders")]
     [InlineData("IHTTP", "PlainWeb")]
     [InlineData("IRule", "IsOverdue")]
-    public void Rule_ReportsAClassWithoutAWordOfItsOwnOrTheNoun(string contract, string named) =>
+    public void Rule_ReportsAClassWithoutAWordOfItsOwnOrTheNoun(string contract, string className) =>
         Assert.Equal(
             ["STRICT4001"],
             new ReportedIds(
                 new InterfaceNounRule(),
                 $$"""
                 public interface {{contract}} { string Name(); }
-                public sealed class {{named}} : {{contract}} { public string Name() => "Ada"; }
+                public sealed class {{className}} : {{contract}} { public string Name() => "Ada"; }
                 """
             )
         );
@@ -61,7 +61,7 @@ public sealed class InterfaceNounRuleTests
     [InlineData("Envelope", "public sealed class Shelf : Envelope;")]
     [InlineData("OrdersBase", "public sealed class Shelf : OrdersBase, IOrders;")]
     [InlineData("Controller", "public sealed class Shelf : Controller, IOrders;")]
-    public void Rule_ReportsTheNounThatAnEnvelopeOfAPackageBringsOrTheClassChose(string packaged, string snippet) =>
+    public void Rule_ReportsTheNounThatAnEnvelopeOfAPackageBringsOrTheClassChose(string packagedBase, string snippet) =>
         Assert.Equal(
             ["STRICT4001"],
             new ReportedIds(
@@ -76,7 +76,7 @@ public sealed class InterfaceNounRuleTests
                         CSharpSyntaxTree.ParseText(
                             $$"""
                             public interface IOrders { string Name(); }
-                            public abstract class {{packaged}} : IOrders { public string Name() => "Ada"; }
+                            public abstract class {{packagedBase}} : IOrders { public string Name() => "Ada"; }
                             """
                         )
                     ],
@@ -92,7 +92,7 @@ public sealed class InterfaceNounRuleTests
     [InlineData("OrdersBase", "public sealed class Shop : OrdersBase;")]
     [InlineData("OrdersBase", "public class Shop : OrdersBase; public sealed class Admin : Shop;")]
     [InlineData("FileOrders", "public sealed class Shop : FileOrders;")]
-    public void Rule_PassesAnInterfaceThatABaseClassOfAPackageBrings(string packaged, string snippet) =>
+    public void Rule_PassesAnInterfaceThatABaseClassOfAPackageBrings(string packagedBase, string snippet) =>
         Assert.Empty(
             new ReportedIds(
                 new InterfaceNounRule(),
@@ -106,7 +106,7 @@ public sealed class InterfaceNounRuleTests
                         CSharpSyntaxTree.ParseText(
                             $$"""
                             public interface IOrders { string Name(); }
-                            public abstract class {{packaged}} : IOrders { public string Name() => "Ada"; }
+                            public abstract class {{packagedBase}} : IOrders { public string Name() => "Ada"; }
                             """
                         )
                     ],
@@ -124,13 +124,13 @@ public sealed class InterfaceNounRuleTests
     [InlineData("IAllInvoices", "AllStoredInvoices")]
     [InlineData("IPostsDB", "FilePostsDB")]
     [InlineData("Invoices", "PaidInvoices")]
-    public void Rule_PassesAClassCarryingTheNoun(string contract, string named) =>
+    public void Rule_PassesAClassCarryingTheNoun(string contract, string className) =>
         Assert.Empty(
             new ReportedIds(
                 new InterfaceNounRule(),
                 $$"""
                 public interface {{contract}} { string Name(); }
-                public class {{named}} : {{contract}} { public string Name() => "Ada"; }
+                public class {{className}} : {{contract}} { public string Name() => "Ada"; }
                 """
             )
         );
@@ -140,13 +140,13 @@ public sealed class InterfaceNounRuleTests
     [InlineData("IPostHandler", "OrderShipping")]
     [InlineData("IPostService", "OrderShipping")]
     [InlineData("注文", "FileOrders")]
-    public void Rule_PassesAnInterfaceThatGivesNoNoun(string contract, string named) =>
+    public void Rule_PassesAnInterfaceThatGivesNoNoun(string contract, string className) =>
         Assert.Empty(
             new ReportedIds(
                 new InterfaceNounRule(),
                 $$"""
                 public interface {{contract}} { string Name(); }
-                public sealed class {{named}} : {{contract}} { public string Name() => "Ada"; }
+                public sealed class {{className}} : {{contract}} { public string Name() => "Ada"; }
                 """
             )
         );

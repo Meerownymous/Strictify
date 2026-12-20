@@ -96,7 +96,7 @@ public sealed class InterfaceRequiredRuleTests
         );
 
     [Fact]
-    public void Rule_PassesARecordThatAToolGaveBehaviour() =>
+    public void Rule_PassesARecordWithGeneratedBehaviour() =>
         Assert.Empty(
             new ReportedIds(
                 new InterfaceRequiredRule(),

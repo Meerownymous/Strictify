@@ -43,7 +43,7 @@ public static class StepSmarts
         call.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" };
 
     /// <summary>Whether the expression is a value written down, which is no step of its own.</summary>
-    public static bool IsWrittenDown(this ExpressionSyntax expression) =>
+    public static bool IsSpelledOut(this ExpressionSyntax expression) =>
         expression is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax or TypeOfExpressionSyntax or
             SizeOfExpressionSyntax or DefaultExpressionSyntax ||
         expression is InvocationExpressionSyntax call && call.IsNameOf() ||

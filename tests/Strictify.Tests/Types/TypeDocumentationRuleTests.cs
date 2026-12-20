@@ -111,7 +111,7 @@ public sealed class TypeDocumentationRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAtTheWrittenPartOfAType() =>
+    public void Rule_ReportsAtTheAuthoredPartOfAType() =>
         Assert.Equal(
             ["Post.cs"],
             new ReportedDiagnostics(

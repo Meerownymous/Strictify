@@ -71,7 +71,7 @@ public sealed class PublicMemberRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAPropertyThatAnInterfaceOfAPackageDefines() =>
+    public void Rule_PassesAPropertyThatAnInterfaceOfDotNetDefines() =>
         Assert.Empty(
             new ReportedIds(
                 new PublicMemberRule(),

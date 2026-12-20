@@ -24,7 +24,7 @@ public sealed class RecordValuesRule() : RuleEnvelope(
         if (type.IsRecord)
             foreach (var member in type.GetMembers())
                 foreach (var behaving in
-                    Held(member)
+                    HeldTypes(member)
                         .Where(part => IsBehaving(context, part))
                         .Take(1)
                 )
@@ -40,7 +40,7 @@ public sealed class RecordValuesRule() : RuleEnvelope(
     }
 
     /// <summary>What each record holds in the property or field: nothing where the compiler added it or all share it.</summary>
-    private static IEnumerable<ITypeSymbol> Held(ISymbol member) =>
+    private static IEnumerable<ITypeSymbol> HeldTypes(ISymbol member) =>
         member switch
         {
             { IsStatic: true } or { CanBeReferencedByName: false } => [],

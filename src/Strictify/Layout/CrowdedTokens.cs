@@ -55,9 +55,9 @@ public sealed class CrowdedTokens(SyntaxNode root) : IEnumerable<SyntaxToken>
             ]
             : [];
 
-    /// <summary>The sign of every later call that follows no closing line, in a chain that starts at no written value.</summary>
+    /// <summary>The sign of every later call that follows no closing line, in a chain that starts at no spelled-out value.</summary>
     private static IEnumerable<SyntaxToken> LaterCalls(ExpressionSyntax end) =>
         new ChainLinks(end)
-            .Where(link => link.IsLaterCall && !link.Start.IsWrittenDown() && !link.Sign.FollowsClosingLine())
+            .Where(link => link.IsLaterCall && !link.Start.IsSpelledOut() && !link.Sign.FollowsClosingLine())
             .Select(link => link.Sign);
 }

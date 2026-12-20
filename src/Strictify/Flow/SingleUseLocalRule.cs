@@ -41,7 +41,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
         Reads(context.SemanticModel, statement, local) is { Count: 1 } reads &&
         IsReached(statement, value, reads[0]) &&
         !IsVariable(context.SemanticModel, value, reads[0]) &&
-        IsWritable(value, reads[0]) &&
+        FitsThePlace(value, reads[0]) &&
         IsStill(context.SemanticModel, statement, local, value, reads[0]);
 
     /// <summary>Whether the value has the type of the local by itself, as a lambda or a converted number has not.</summary>
@@ -104,7 +104,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
 
     /// <summary>Whether the node runs what it holds at the place more than once, or later.</summary>
     private static bool IsRepeating(SyntaxNode node, IdentifierNameSyntax read) =>
-        node.IsFunction() ||
+        node.IsNestedCallable() ||
         node is WhileStatementSyntax or DoStatementSyntax or ForStatementSyntax or QueryExpressionSyntax ||
         node is CommonForEachStatementSyntax loop && !loop.Expression.Span.Contains(read.Span);
 
@@ -125,8 +125,8 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
             .OfType<AssignmentExpressionSyntax>()
             .Any(assignment => assignment.Left.Span.Contains(read.Span));
 
-    /// <summary>Whether the language lets the value be written at the place.</summary>
-    private static bool IsWritable(ExpressionSyntax value, IdentifierNameSyntax read) =>
+    /// <summary>Whether the language lets the value stand at the place.</summary>
+    private static bool FitsThePlace(ExpressionSyntax value, IdentifierNameSyntax read) =>
         !value.DescendantNodes()
             .Any(node => node is SingleVariableDesignationSyntax) &&
         !(
@@ -147,7 +147,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     {
         var between = Between(statement, local, read)
             .ToList();
-        return !between.Any(node => node.Writes()) &&
+        return !between.Any(node => node.Assigns()) &&
             !(between.Any(node => node.Acts()) && (value.Acts() || value.ReadsState(model))) &&
             !(value.Acts() && read.IsSkippable(statement)) &&
             !(value.Awaits() && IsAddedTo(read));

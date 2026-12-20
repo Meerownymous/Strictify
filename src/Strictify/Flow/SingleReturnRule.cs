@@ -35,20 +35,20 @@ public sealed class SingleReturnRule() : RuleEnvelope(
 
     private static bool IsFirst(ReturnStatementSyntax statement) =>
         statement == FirstReturn(
-            Function(statement)
+            Callable(statement)
         );
 
-    /// <summary>The method or lambda around the statement: the whole file for a statement at its top level.</summary>
-    private static SyntaxNode Function(ReturnStatementSyntax statement) =>
+    /// <summary>The callable around the statement: the whole file for a statement at its top level.</summary>
+    private static SyntaxNode Callable(ReturnStatementSyntax statement) =>
         statement.Ancestors()
-            .First(node => IsFunction(node) || node is CompilationUnitSyntax);
+            .First(node => IsCallable(node) || node is CompilationUnitSyntax);
 
-    private static ReturnStatementSyntax FirstReturn(SyntaxNode function) =>
-        function.DescendantNodes(node => node == function || !IsFunction(node))
+    private static ReturnStatementSyntax FirstReturn(SyntaxNode callable) =>
+        callable.DescendantNodes(node => node == callable || !IsCallable(node))
             .OfType<ReturnStatementSyntax>()
             .First();
 
-    private static bool IsFunction(SyntaxNode node) =>
+    private static bool IsCallable(SyntaxNode node) =>
         node is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax or
             AnonymousFunctionExpressionSyntax;
 }

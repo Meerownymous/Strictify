@@ -20,7 +20,7 @@ public sealed class PublicMemberRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        foreach (var member in Reported(type, context.Options))
+        foreach (var member in ReportedMembers(type, context.Options))
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -45,22 +45,23 @@ public sealed class PublicMemberRule() : RuleEnvelope(
                 "shows what its object holds. Keep the value private, and let the interface declare a method that works with it."
         };
 
-    private static IEnumerable<ISymbol> Reported(INamedTypeSymbol type, AnalyzerOptions options) =>
+    /// <summary>The properties of an interface, or the public members of a class or struct that no interface defines.</summary>
+    private static IEnumerable<ISymbol> ReportedMembers(INamedTypeSymbol type, AnalyzerOptions options) =>
         type.TypeKind switch
         {
             TypeKind.Interface => type.GetMembers()
                 .OfType<IPropertySymbol>(),
             // A ref struct implements no interface before C# 13.
-            TypeKind.Class or TypeKind.Struct when !type.IsRefLikeType => Undefined(type, options),
+            TypeKind.Class or TypeKind.Struct when !type.IsRefLikeType => UndefinedMembers(type, options),
             _ => Enumerable.Empty<ISymbol>()
         };
 
     /// <summary>The public members of a class or struct that none of its interfaces defines.</summary>
-    private static IEnumerable<ISymbol> Undefined(INamedTypeSymbol type, AnalyzerOptions options) =>
-        Authored(type, options)
+    private static IEnumerable<ISymbol> UndefinedMembers(INamedTypeSymbol type, AnalyzerOptions options) =>
+        AuthoredMembers(type, options)
             .Where(member => IsOpen(member) && !IsFreeOfInterfaces(type, member))
             .Except(
-                Defined(type),
+                DefinedMembers(type),
                 SymbolEqualityComparer.Default
             ).OfType<ISymbol>();
 
@@ -72,13 +73,14 @@ public sealed class PublicMemberRule() : RuleEnvelope(
         member is IMethodSymbol { IsExtensionMethod: true } || member.IsTest() || member.IsEntryPoint() ||
         member is IPropertySymbol or IFieldSymbol && type.IsAttribute();
 
-    private static IEnumerable<ISymbol?> Defined(INamedTypeSymbol type) =>
+    /// <summary>The members that implement a member of one of its interfaces.</summary>
+    private static IEnumerable<ISymbol?> DefinedMembers(INamedTypeSymbol type) =>
         type.AllInterfaces
             .SelectMany(contract => contract.GetMembers())
             .Select(type.FindImplementationForInterfaceMember);
 
     /// <summary>The members that an author can add to a class or struct; of a record, those with behaviour.</summary>
-    private static IEnumerable<ISymbol> Authored(INamedTypeSymbol type, AnalyzerOptions options) =>
+    private static IEnumerable<ISymbol> AuthoredMembers(INamedTypeSymbol type, AnalyzerOptions options) =>
         type.IsRecord
             ? new AuthoredBehaviour(type, options)
             : type.GetMembers()

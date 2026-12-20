@@ -34,7 +34,7 @@ A `?.` counts as a `.` does.
 | a call behind a closing line: `).Distinct()` | [STRICT2006](STRICT2006.md) asks for it there |
 | a `.` right below a closing line, at any depth | [STRICT2006](STRICT2006.md) asks for it behind that line |
 | a property beside a call: `order.Invoice().Total` | it takes no step |
-| a first call beside a value: `"draft,paid".Split(',')` | a value written down is no step |
+| a first call beside a value: `"draft,paid".Split(',')` | a spelled-out value is no step |
 | calls at any depth behind a string over several lines | its quotes have a depth of their own |
 
 ## Options

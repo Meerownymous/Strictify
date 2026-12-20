@@ -43,18 +43,18 @@ public sealed class FunctionNameRule() : RuleEnvelope(
             _ => false
         };
 
-    private static bool IsConversion(ITypeSymbol declared) =>
-        declared is INamedTypeSymbol { Name: "Func", Arity: 2 } function
+    private static bool IsConversion(ITypeSymbol declaredType) =>
+        declaredType is INamedTypeSymbol { Name: "Func", Arity: 2 } function
         && function.ContainingNamespace.ToDisplayString() == "System"
         && IsThing(
             Awaited(function.TypeArguments[1])
         );
 
     /// <summary>Whether a name can tell what is made: a fact, a mere deed and what the caller picks have none.</summary>
-    private static bool IsThing(ITypeSymbol made) =>
-        made is not ITypeParameterSymbol
-        && made.SpecialType != SpecialType.System_Boolean
-        && !IsTask(made);
+    private static bool IsThing(ITypeSymbol madeType) =>
+        madeType is not ITypeParameterSymbol
+        && madeType.SpecialType != SpecialType.System_Boolean
+        && !IsTask(madeType);
 
     /// <summary>What the caller holds once the task is done, the result itself where there is none.</summary>
     private static ITypeSymbol Awaited(ITypeSymbol result) =>

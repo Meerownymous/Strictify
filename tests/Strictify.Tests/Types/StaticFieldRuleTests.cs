@@ -42,7 +42,7 @@ public sealed class StaticFieldRuleTests
         );
 
     [Fact]
-    public void Rule_PassesWhatAToolAddsToAClass() =>
+    public void Rule_PassesWhatAGeneratedFileAddsToAClass() =>
         Assert.Empty(
             new ReportedIds(
                 new StaticFieldRule(),

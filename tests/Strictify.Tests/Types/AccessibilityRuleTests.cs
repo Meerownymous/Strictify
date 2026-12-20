@@ -103,7 +103,7 @@ public sealed class AccessibilityRuleTests
         );
 
     [Fact]
-    public void Rule_PassesWhatAToolAddsToAClass() =>
+    public void Rule_PassesWhatAGeneratedFileAddsToAClass() =>
         Assert.Empty(
             new ReportedIds(
                 new AccessibilityRule(),

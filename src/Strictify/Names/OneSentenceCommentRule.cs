@@ -13,10 +13,10 @@ public sealed class OneSentenceCommentRule() : CommentRuleEnvelope(
     "STRICT4008",
     "A doc comment is one short sentence",
     "The doc comment {1} in its {0}. Say what the object is in one sentence of 25 words at most, with \"the given\" once at most.",
-    (comment, documented, options) =>
+    (comment, documentedToken, options) =>
         Regex.Matches(comment, BLOCK, RegexOptions.Singleline)
             .Cast<Match>()
-            .Where(block => block.Groups[1].Value == "summary" || !MayRemark(documented, options))
+            .Where(block => block.Groups[1].Value == "summary" || !MayRemark(documentedToken, options))
             .SelectMany(block =>
                 Faults(
                     block.Groups[2]
@@ -34,12 +34,12 @@ public sealed class OneSentenceCommentRule() : CommentRuleEnvelope(
     private const string ABBREVIATION = @"\b(?:\p{L}\.\p{L}|cf|vs|etc|approx|ca|Dr|Mr|Mrs|Ms|Prof|St)";
 
     /// <summary>Whether the comment is that of an interface whose remarks may be longer.</summary>
-    private static bool MayRemark(SyntaxToken documented, AnalyzerOptions options) =>
-        documented.Parent is { } node
+    private static bool MayRemark(SyntaxToken documentedToken, AnalyzerOptions options) =>
+        documentedToken.Parent is { } node
         && node.AncestorsAndSelf()
             .OfType<InterfaceDeclarationSyntax>()
             .Any(contract =>
-                contract.GetFirstToken() == documented
+                contract.GetFirstToken() == documentedToken
                 && new ListedNames(options, contract.GetLocation(), "strictify.interfaces_with_remarks")
                     .Contains(contract.Identifier.ValueText)
             );

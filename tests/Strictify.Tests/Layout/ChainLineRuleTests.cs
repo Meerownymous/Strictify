@@ -349,7 +349,7 @@ public sealed class ChainLineRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAFirstCallBesideAWrittenValue() =>
+    public void Rule_PassesAFirstCallBesideASpelledOutValue() =>
         Assert.Empty(
             new ReportedIds(
                 new ChainLineRule(),

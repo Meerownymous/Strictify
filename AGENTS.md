@@ -69,7 +69,7 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 
 | Part | What it gives |
 | --- | --- |
-| `symbol.AuthoredLocation(options)` | the place of a report, in a written file |
+| `symbol.AuthoredLocation(options)` | the place of a report, outside the generated files |
 | `new ListedNames(options, place, "strictify.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
 | `assembly.IsOfTheCode(compilation, options)` | whether a project of the code holds it, and no package or SDK |
 | `member.IsTest()`, `type.HoldsTests()` | whether xunit runs it, or one of its members |

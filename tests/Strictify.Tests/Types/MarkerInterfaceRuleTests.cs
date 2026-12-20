@@ -31,7 +31,7 @@ public sealed class MarkerInterfaceRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAnInterfaceWithMembersFromATool() =>
+    public void Rule_PassesAnInterfaceWithGeneratedMembers() =>
         Assert.Empty(
             new ReportedIds(
                 new MarkerInterfaceRule(),

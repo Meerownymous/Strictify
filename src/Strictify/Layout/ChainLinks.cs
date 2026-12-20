@@ -31,7 +31,7 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
     /// <summary>The links of the parts, the first of which is the start of the chain.</summary>
     private static IEnumerable<ChainLink> Linked(IReadOnlyList<ExpressionSyntax> parts)
     {
-        var called = !IsName(parts[0]) && !parts[0].IsWrittenDown();
+        var called = !IsName(parts[0]) && !parts[0].IsSpelledOut();
         foreach (var part in parts)
             foreach (var sign in Signs(part))
             {

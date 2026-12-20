@@ -58,7 +58,7 @@ public sealed class SymbolSmartsTests
     [Theory]
     [InlineData("Marked.cs", "true", "Person.cs")]
     [InlineData("Person.Designer.cs", "false", "Person.Designer.cs")]
-    public void AuthoredLocation_FollowsTheEditorConfigOnWhatIsGenerated(string firstFile, string generated, string reportedFile) =>
+    public void AuthoredLocation_FollowsTheEditorConfigOnWhatIsGenerated(string firstFile, string generatedCode, string reportedFile) =>
         Assert.Equal(
             [reportedFile],
             new ReportedDiagnostics(
@@ -74,12 +74,12 @@ public sealed class SymbolSmartsTests
                         path: "Person.cs"
                     )
                 ],
-                $"[{firstFile}]\ngenerated_code = {generated}"
+                $"[{firstFile}]\ngenerated_code = {generatedCode}"
             ).Select(diagnostic => $"{diagnostic.Location.SourceTree?.FilePath}")
         );
 
     [Fact]
-    public void AuthoredLocation_IsTheFirstOfTwoWrittenParts() =>
+    public void AuthoredLocation_IsTheFirstOfTwoAuthoredParts() =>
         Assert.Equal(
             ["Name.cs"],
             new ReportedDiagnostics(
@@ -108,9 +108,9 @@ public sealed class SymbolSmartsTests
     [InlineData("[Xunit.Theory]", true)]
     [InlineData("[System.Obsolete]", false)]
     [InlineData("", false)]
-    public void IsTest_IsTrueOfAMethodThatXunitRuns(string attribute, bool test) =>
+    public void IsTest_IsTrueOfAMethodThatXunitRuns(string attribute, bool running) =>
         Assert.Equal(
-            test,
+            running,
             new SnippetDeclarations($"public class PersonTests {{ {attribute} public void Greets() {{ }} }}")
                 .Single()
                 .GetMembers("Greets")
