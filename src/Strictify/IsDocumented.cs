@@ -8,7 +8,7 @@ namespace Strictify;
 public sealed class IsDocumented(ISymbol symbol) : IFact
 {
     public bool Holds() =>
-        // GetDocumentationCommentXml is empty in a project that writes no documentation file, so the text is read.
+        // GetDocumentationCommentXml is empty in a project without a documentation file, so the text is read.
         symbol.DeclaringSyntaxReferences
             .SelectMany(part =>
                 part.GetSyntax()

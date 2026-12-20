@@ -108,7 +108,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
         node is WhileStatementSyntax or DoStatementSyntax or ForStatementSyntax or QueryExpressionSyntax ||
         node is CommonForEachStatementSyntax loop && !loop.Expression.Span.Contains(read.Span);
 
-    /// <summary>Whether the place needs a variable: it writes, refers to or names the local, or changes the struct in it.</summary>
+    /// <summary>Whether the place needs a variable: it assigns, refers to or names the local, or changes the struct in it.</summary>
     private static bool IsVariable(SemanticModel model, ExpressionSyntax value, IdentifierNameSyntax read) =>
         read.Parent is AssignmentExpressionSyntax assignment && assignment.Left == read ||
         read.Parent is PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax or RefExpressionSyntax ||
@@ -118,7 +118,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
             .Any(call => call.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" }) ||
         model.GetTypeInfo(value).Type is { IsValueType: true, IsReadOnly: false } && IsChanged(read);
 
-    /// <summary>Whether a member of the local is called or written.</summary>
+    /// <summary>Whether a member of the local is called or assigned.</summary>
     private static bool IsChanged(IdentifierNameSyntax read) =>
         read.Parent is MemberAccessExpressionSyntax { Parent: InvocationExpressionSyntax } access && access.Expression == read ||
         read.Ancestors()

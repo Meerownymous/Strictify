@@ -48,7 +48,7 @@ return isAdmin && removed;
 ```
 
 ```csharp
-// The construction writes the file that is asked for.
+// The construction creates the file that is asked for.
 var stream = new FileStream(path, FileMode.Create);
 return (File.Exists(path), stream);
 ```
@@ -68,4 +68,4 @@ Two reads can still change what a program does, so look twice at them:
 | What | Example |
 | --- | --- |
 | a property read ahead of the value's own call | `var removed = posts.Remove(1); return (posts.Count, removed);` |
-| a local function that writes the variable | `var start = position; return (Moved(), start);` |
+| a local function that assigns the variable | `var start = position; return (Moved(), start);` |

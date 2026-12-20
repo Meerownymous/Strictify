@@ -28,7 +28,7 @@ The rule reports an `is` with a type, a pattern that names one, a `case` on one,
 ## Equals asks for a type
 
 `Equals(object? obj)` takes any object and has to ask what it is. The rule reports it, for a record compares its values
-without a line of ours. The compiler writes that `Equals` and keeps it in step with the values:
+without a line of ours. The compiler generates that `Equals` and keeps it in step with the values:
 
 ```csharp
 // Breaks the rule

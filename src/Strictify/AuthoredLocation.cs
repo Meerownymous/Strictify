@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify;
 
-/// <summary>The first place where an author wrote the symbol, its parts in generated files passed over.</summary>
+/// <summary>The first place where an author declared the symbol, its parts in generated files passed over.</summary>
 public sealed class AuthoredLocation(ISymbol symbol, AnalyzerOptions options) : IScalar<Location>
 {
     public Location Value() =>

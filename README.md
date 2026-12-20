@@ -107,7 +107,7 @@ counts. The build fails and asks to choose one.
 ```
 
 The package serves the project that references it. `PrivateAssets="all"` keeps it out of the packages that you publish
-yourself, and `dotnet add package` writes that line for you. Where you list `IncludeAssets`, name `build` among them, for
+yourself, and `dotnet add package` adds that line for you. Where you list `IncludeAssets`, name `build` among them, for
 the rules lie there.
 
 ---

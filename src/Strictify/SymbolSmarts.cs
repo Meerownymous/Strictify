@@ -3,10 +3,10 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify;
 
-/// <summary>Facts about a symbol: where its author wrote it, and what it is.</summary>
+/// <summary>Facts about a symbol: where its author declared it, and what it is.</summary>
 public static class SymbolSmarts
 {
-    /// <summary>The first place where an author wrote the symbol, its parts in generated files passed over.</summary>
+    /// <summary>The first place where an author declared the symbol, its parts in generated files passed over.</summary>
     public static Location AuthoredLocation(this ISymbol symbol, AnalyzerOptions options) =>
         new AuthoredLocation(symbol, options)
             .Value();

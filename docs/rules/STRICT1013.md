@@ -29,7 +29,7 @@ public interface IOrders
 }
 ```
 
-Another way is to split the interface by its callers, such as those that read and those that write. Each overload
+Another way is to split the interface by its callers, such as those that read and those that change. Each overload
 counts as a method of its own.
 
 ## What passes

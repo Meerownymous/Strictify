@@ -5,7 +5,7 @@
 | warning | error |
 
 Two records are equal if their values are equal. An object behind an interface breaks this, for it is equal only to
-itself. It cannot be written to a file as a value either.
+itself. It cannot be saved to a file as a value either.
 
 ```csharp
 // Breaks the rule

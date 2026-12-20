@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Strictify.Types;
 
-/// <summary>A rule that reports a call that invokes, reads, writes or instantiates through reflection.</summary>
+/// <summary>A rule that reports a call that invokes, reads, assigns or instantiates through reflection.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ReflectionRule() : RuleEnvelope(
     "STRICT1018",
