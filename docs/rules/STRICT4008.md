@@ -11,12 +11,12 @@ then stays in the code, where it can change without the comment.
 // Breaks the rule
 /// <summary>An HTTP client. It wraps the given client and sends
 /// the given request again.</summary>
-public sealed class RetryingClient { }
+public sealed class RetryingClient : IClient { }
 
 // Follows it
 /// <summary>An HTTP client that sends a failed request again.
 /// </summary>
-public sealed class RetryingClient { }
+public sealed class RetryingClient : IClient { }
 ```
 
 The rule reads the `<summary>` and the `<remarks>`, each by itself. It reports three things:

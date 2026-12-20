@@ -11,12 +11,12 @@ rest, so a longer name mostly repeats them.
 // Breaks the rule: the parameter says whose invoices
 public sealed class PostgresOverdueInvoicesByCustomerQuery(
     Guid customerId
-) { }
+) : IQuery { }
 
 // Follows it
 public sealed class PostgresOverdueInvoicesQuery(
     Guid customerId
-) { }
+) : IQuery { }
 ```
 
 A run of capitals is one word, and a number belongs to the word before it. `Utf8JsonOrders` has three words.

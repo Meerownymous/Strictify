@@ -15,7 +15,7 @@ internal abstract class Report
 }
 
 // Follows it: the title is an object of its own
-public sealed class Report(ITitle title) : IReport
+public sealed class TitledReport(ITitle title) : IReport
 {
     public string Text() => title.Text();
 }

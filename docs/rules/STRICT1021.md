@@ -14,7 +14,8 @@ public IPosts Cached() =>
 
 // Follows it
 public IPosts Cached() =>
-    new AsPosts<Draft>(drafts).Cached<Draft>();
+    new AsPosts<Draft>(drafts)
+        .Cached<Draft>();
 ```
 
 A cast to a base class or to an interface counts too. An assignment or a type argument names that type without a cast.

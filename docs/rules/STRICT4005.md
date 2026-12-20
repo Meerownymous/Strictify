@@ -9,14 +9,14 @@ documentation, so `convert` sends the reader back to its declaration.
 
 ```csharp
 // Breaks the rule
-public sealed class Billing(
+public sealed class OrderBilling(
     Func<IOrders, IInvoices> convert
-) { }
+) : IBilling { }
 
 // Follows it
-public sealed class Billing(
+public sealed class OrderBilling(
     Func<IOrders, IInvoices> ordersAsInvoices
-) { }
+) : IBilling { }
 ```
 
 The rule reads parameters and fields that are a `Func` of one thing to another, its result in a `Task` included.
