@@ -13,7 +13,7 @@ namespace Strictify.Types;
 public sealed class InterfaceRequiredRule() : RuleEnvelope(
     "STRICT1003",
     "A class implements an interface",
-    "'{0}' implements no interface that names its role. Take one that already stands, such as IEnumerable<T> for a list of things. A new one needs two more likely forms of its behaviour, and an envelope is no such form.",
+    "'{0}' implements no interface that names its role. Take one that stands and tells it apart, such as IEnumerable<T> for a list of things. Else a new one names a concept with room for two more forms, and an envelope is no such form.",
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterSymbolAction(
         symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),

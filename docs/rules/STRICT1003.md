@@ -25,22 +25,15 @@ The rule holds for a struct too, and for a record with a method, an operator or 
 
 ## Which interface to take
 
-Take an interface that already stands, in the code or in .NET. Posts kept in a database are one more `IPosts`, beside
-`FilePosts`:
+A new class asks three questions before it takes an interface. One interface for each class would leave a reader as
+many names to learn as there are classes.
 
-```csharp
-// Follows it: the IPosts that stands, in another form
-public sealed class DatabasePosts(string connection) : IPosts
-{
-    public string[] Titles() =>
-        new PostsTable(connection)
-            .Titles();
-}
-```
+### An interface that stands comes first
 
-A contract of .NET serves where its words fit the object: titles are an `IEnumerable<string>`, and variables read by
-their name are an `IReadOnlyDictionary<string, string>`. A collection is a list of things, never a box that may hold
-one. A class whose one interface is a collection of .NET passes the rule:
+Does an interface that stands fit the class, in the code or in .NET? A contract of .NET serves where its words fit the
+object: titles are an `IEnumerable<string>`, and variables read by their name are an
+`IReadOnlyDictionary<string, string>`. A collection is a list of things, never a box that may hold one. A class whose
+one interface is a collection of .NET passes the rule:
 
 ```csharp
 using System.Collections;
@@ -57,9 +50,28 @@ public sealed class Titles(string folder) : IEnumerable<string>
 }
 ```
 
-A new interface is made only where at least two more forms of the same behaviour are likely soon. An envelope passes
-the behaviour on and is no such form. Where no form comes to mind, the behaviour finds its place in an interface that
-stands. One interface for each class leaves a reader as many names to learn as there are classes.
+### It is taken where it tells the class apart
+
+Does the interface tell a reader what sets the behaviour of the class apart from the others? Then the class takes it.
+`Titles` does nothing but list, and `IEnumerable<string>` says just that. Posts kept in a database would fit it too, by
+their titles, but so would any list of words. `IPosts` names them posts, so they take it, beside `FilePosts`:
+
+```csharp
+// Follows it: the IPosts that stands, in another form
+public sealed class DatabasePosts(string connection) : IPosts
+{
+    public string[] Titles() =>
+        new PostsTable(connection)
+            .Titles();
+}
+```
+
+### A new interface names the best concept
+
+Else a new interface names a concept general enough for the class, and open to other forms of its behaviour, seen or
+used another way. Of the concepts that come to mind, the best one wins: a good one opens ways through the code that
+were not there before. Two more forms that come to mind show the room, and an envelope that passes the behaviour on is
+no such form. `IPosts` leaves that room, for posts in files, in a database and in memory are all its forms.
 
 ## Contracts of .NET count for nothing
 

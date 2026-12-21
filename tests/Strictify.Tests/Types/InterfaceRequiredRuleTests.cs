@@ -148,7 +148,7 @@ public sealed class InterfaceRequiredRuleTests
     [Fact]
     public void Rule_NamesTheInterfaceToTake() =>
         Assert.Equal(
-            "'Invoice' implements no interface that names its role. Take one that already stands, such as IEnumerable<T> for a list of things. A new one needs two more likely forms of its behaviour, and an envelope is no such form.",
+            "'Invoice' implements no interface that names its role. Take one that stands and tells it apart, such as IEnumerable<T> for a list of things. Else a new one names a concept with room for two more forms, and an envelope is no such form.",
             new ReportedDiagnostics(
                 new InterfaceRequiredRule(),
                 "public sealed class Invoice { public string Number() => \"7\"; }"
