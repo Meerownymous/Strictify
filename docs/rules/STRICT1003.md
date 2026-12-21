@@ -25,8 +25,8 @@ The rule holds for a struct too, and for a record with a method, an operator or 
 
 ## Contracts of .NET count for nothing
 
-`IDisposable`, `IAsyncDisposable`, `IEquatable<T>` and `IComparable<T>` say nothing about a role. A class with one of
-these alone is reported. [STRICT1002](STRICT1002.md) lists them all.
+`IEquatable<T>` and `IComparable<T>` say nothing about a role. A class with one of these alone is reported.
+[STRICT1002](STRICT1002.md) lists all such contracts.
 
 ## What passes
 
@@ -35,6 +35,13 @@ these alone is reported. [STRICT1002](STRICT1002.md) lists them all.
 - A class with tests of xunit, its own or inherited ones, and a class that nests such classes
 - An attribute, a `ref struct` and the class that starts the program, for the language sets their shape
 - An analyzer and a suppressor of Roslyn, for the compiler knows them by the base class `DiagnosticAnalyzer` alone
+- A class whose only interfaces are `IDisposable` and `IAsyncDisposable`, for its role is a stretch that a `using` ends
+- A class that derives from an abstract class of .NET, such as `Stream`, `ExpressionVisitor` or `JsonConverter<T>`, for
+  .NET knows it by that class
+
+An abstract class of .NET lies in a library of the runtime, which Microsoft signs with a key it keeps for these
+libraries. Our own abstract class has no such key, in a namespace `System` too. ASP.NET Core signs with a key of its
+own, so a class that derives from one of its base classes stays reported: see below.
 
 ## A framework that asks for a base class
 

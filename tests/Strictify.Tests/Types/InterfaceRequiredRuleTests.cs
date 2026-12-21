@@ -1,3 +1,4 @@
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Strictify.Types;
 using Xunit;
@@ -42,16 +43,46 @@ public sealed class InterfaceRequiredRuleTests
         );
 
     [Theory]
-    [InlineData("System.IDisposable", "public void Dispose() { }")]
-    [InlineData("System.IAsyncDisposable", "public System.Threading.Tasks.ValueTask DisposeAsync() => default;")]
     [InlineData("System.IEquatable<Invoice>", "public bool Equals(Invoice other) => true;")]
     [InlineData("System.IComparable<Invoice>", "public int CompareTo(Invoice other) => 0;")]
+    [InlineData("System.IDisposable, System.IEquatable<Invoice>", "public void Dispose() { } public bool Equals(Invoice other) => true;")]
     public void Rule_ReportsAClassWithNothingButAContractOfDotNet(string contract, string member) =>
         Assert.Equal(
             ["STRICT1003"],
             new ReportedIds(
                 new InterfaceRequiredRule(),
                 $$"""public sealed class Invoice : {{contract}} { {{member}} }"""
+            )
+        );
+
+    [Theory]
+    [InlineData("System.IDisposable", "public void Dispose() { }")]
+    [InlineData("System.IAsyncDisposable", "public System.Threading.Tasks.ValueTask DisposeAsync() => default;")]
+    [InlineData(
+        "System.IDisposable, System.IAsyncDisposable",
+        "public void Dispose() { } public System.Threading.Tasks.ValueTask DisposeAsync() => default;"
+    )]
+    public void Rule_PassesAClassThatIsDisposableAlone(string contract, string member) =>
+        Assert.Empty(
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                $$"""public sealed class Lease : {{contract}} { {{member}} }"""
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesADisposableClassWithInterface() =>
+        Assert.Empty(
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                """
+                public interface INumber { string Number(); }
+                public sealed class InvoiceNumber : INumber, System.IDisposable
+                {
+                    public string Number() => "7";
+                    public void Dispose() { }
+                }
+                """
             )
         );
 
@@ -132,6 +163,74 @@ public sealed class InterfaceRequiredRuleTests
                     public override bool TryGetValue(string key, out string value) { value = key; return true; }
                 }
                 """
+            )
+        );
+
+    [Theory]
+    [InlineData("public sealed class Renamer : System.Linq.Expressions.ExpressionVisitor { }")]
+    [InlineData(
+        """
+        public sealed class CentsConverter : System.Text.Json.Serialization.JsonConverter<int>
+        {
+            public override int Read(ref System.Text.Json.Utf8JsonReader reader, System.Type type, System.Text.Json.JsonSerializerOptions options) => reader.GetInt32();
+            public override void Write(System.Text.Json.Utf8JsonWriter writer, int value, System.Text.Json.JsonSerializerOptions options) => writer.WriteNumberValue(value);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public abstract class InvoiceVisitorEnvelope : System.Linq.Expressions.ExpressionVisitor { }
+        public sealed class Renamer : InvoiceVisitorEnvelope { }
+        """
+    )]
+    public void Rule_PassesAClassOfAnAbstractClassOfDotNet(string snippet) =>
+        Assert.Empty(
+            new ReportedIds(new InterfaceRequiredRule(), snippet)
+        );
+
+    [Theory]
+    [InlineData("Shop", "namespace Shop; public abstract class Converter { }", "Shop.Converter")]
+    [InlineData("System.IO.Piping", "namespace System.IO; public abstract class Pipe { }", "System.IO.Pipe")]
+    public void Rule_ReportsAClassOfAnAbstractClassOfAnotherProject(string project, string baseSnippet, string baseClass) =>
+        Assert.Equal(
+            ["STRICT1003"],
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                [
+                    CSharpSyntaxTree.ParseText($"public sealed class Invoice : {baseClass} {{ }}")
+                ],
+                "",
+                CSharpCompilation.Create(
+                    project,
+                    [
+                        CSharpSyntaxTree.ParseText(baseSnippet)
+                    ],
+                    new PlatformReferences(),
+                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                ).ToMetadataReference()
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAClassOfAnAbstractClassInTheNamespaceSystem() =>
+        Assert.Equal(
+            ["STRICT1003", "STRICT1003"],
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                """
+                namespace System.IO { public abstract class Pipe { } }
+                public sealed class FilePipe : System.IO.Pipe { }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAClassOfAConcreteClassOfDotNet() =>
+        Assert.Equal(
+            ["STRICT1003"],
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                "public sealed class Dice : System.Random { }"
             )
         );
 
