@@ -58,4 +58,5 @@ public override bool Equals(object? obj) =>
 ## Several outcomes
 
 Where a method answers one of several things, a `OneOf` names them all and `Match` handles each case:
-[STRICT1017](STRICT1017.md).
+[STRICT1017](STRICT1017.md). A type pattern on its `Value` passes, as in `outcome is { Value: StalePlan }` or a
+`switch` on `outcome.Value`. The type of the `OneOf` names every case, so no class comes next unseen.

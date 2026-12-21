@@ -15,7 +15,7 @@ public sealed class OneOfMatchRuleTests
     public void Rule_ReportsAReadByPosition(string snippet) =>
         Assert.Equal(
             ["STRICT1017"],
-            new UnionReadIds(snippet)
+            new UnionReadIds(new OneOfMatchRule(), snippet)
         );
 
     [Theory]
@@ -24,7 +24,7 @@ public sealed class OneOfMatchRuleTests
     [InlineData("public class Pair { public bool IsT0 => true; } public class Order { public bool Is(Pair pair) => pair.IsT0; }")]
     public void Rule_PassesEveryOtherRead(string snippet) =>
         Assert.Empty(
-            new UnionReadIds(snippet)
+            new UnionReadIds(new OneOfMatchRule(), snippet)
         );
 
     [Fact]

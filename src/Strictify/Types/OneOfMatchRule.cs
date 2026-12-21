@@ -28,7 +28,7 @@ public sealed class OneOfMatchRule() : RuleEnvelope(
 {
     private static void Report(OperationAnalysisContext context, ISymbol member, DiagnosticDescriptor descriptor)
     {
-        if (IsPositional(member.Name) && IsUnion(member.ContainingType))
+        if (IsPositional(member.Name) && member.ContainingType.IsUnion())
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -47,8 +47,4 @@ public sealed class OneOfMatchRule() : RuleEnvelope(
                 && name.Skip(access.Length)
                     .All(char.IsDigit)
             );
-
-    /// <summary>Whether the type is one of the two unions of the package OneOf.</summary>
-    private static bool IsUnion(INamedTypeSymbol type) =>
-        type.Name is "OneOf" or "OneOfBase" && type.ContainingNamespace.ToDisplayString() == "OneOf";
 }

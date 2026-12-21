@@ -1,12 +1,13 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Strictify.Types;
 
-/// <summary>A rule that reports a type test, a pattern that names a type, and a call of GetType.</summary>
+/// <summary>
+/// A rule that reports a type test, a pattern that names a type, and a call of GetType, the value of a OneOf aside.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeTestRule() : RuleEnvelope(
     "STRICT1022",
@@ -16,7 +17,7 @@ public sealed class TypeTestRule() : RuleEnvelope(
     (context, descriptor) =>
     {
         context.RegisterOperationAction(
-            test => Report(test, descriptor),
+            test => ReportTest(test, descriptor),
             OperationKind.IsType,
             OperationKind.TypePattern
         );
@@ -28,9 +29,9 @@ public sealed class TypeTestRule() : RuleEnvelope(
             call => ReportGetType(call, ((IInvocationOperation)call.Operation).TargetMethod, descriptor),
             OperationKind.Invocation
         );
-        context.RegisterSyntaxNodeAction(
-            pattern => ReportRecursivePattern(pattern, (RecursivePatternSyntax)pattern.Node, descriptor),
-            SyntaxKind.RecursivePattern
+        context.RegisterOperationAction(
+            pattern => ReportRecursivePattern(pattern, (RecursivePatternSyntax)pattern.Operation.Syntax, descriptor),
+            OperationKind.RecursivePattern
         );
     }
 )
@@ -43,6 +44,12 @@ public sealed class TypeTestRule() : RuleEnvelope(
             )
         );
 
+    private static void ReportTest(OperationAnalysisContext context, DiagnosticDescriptor descriptor)
+    {
+        if (!AsksForACase(context.Operation))
+            Report(context, descriptor);
+    }
+
     private static void ReportDeclaration(
         OperationAnalysisContext context,
         IDeclarationPatternOperation pattern,
@@ -50,7 +57,7 @@ public sealed class TypeTestRule() : RuleEnvelope(
     )
     {
         // A var pattern takes every value, null included, and asks for no type.
-        if (!pattern.MatchesNull)
+        if (!pattern.MatchesNull && !AsksForACase(pattern))
             Report(context, descriptor);
     }
 
@@ -63,14 +70,33 @@ public sealed class TypeTestRule() : RuleEnvelope(
             Report(context, descriptor);
     }
 
-    private static void ReportRecursivePattern(SyntaxNodeAnalysisContext context, RecursivePatternSyntax pattern, DiagnosticDescriptor descriptor)
+    private static void ReportRecursivePattern(
+        OperationAnalysisContext context,
+        RecursivePatternSyntax pattern,
+        DiagnosticDescriptor descriptor
+    )
     {
-        if (pattern.Type is { })
-            context.ReportDiagnostic(
-                Diagnostic.Create(
-                    descriptor,
-                    pattern.GetLocation()
-                )
-            );
+        if (pattern.Type is { } && !AsksForACase(context.Operation))
+            Report(context, descriptor);
     }
+
+    /// <summary>Whether the test asks which case the value of a OneOf holds.</summary>
+    private static bool AsksForACase(IOperation test) =>
+        // The type of a OneOf names every case, so no class comes next unseen.
+        test switch
+        {
+            IIsTypeOperation check => ReadsACase(check.ValueOperand),
+            { Parent: IPropertySubpatternOperation property } => ReadsACase(property.Member),
+            { Parent: IIsPatternOperation check } => ReadsACase(check.Value),
+            { Parent: ISwitchExpressionArmOperation { Parent: ISwitchExpressionOperation choice } } => ReadsACase(choice.Value),
+            { Parent: IPatternCaseClauseOperation { Parent: ISwitchCaseOperation { Parent: ISwitchOperation choice } } } =>
+                ReadsACase(choice.Value),
+            // A case may stand in an or, an and or a not.
+            { Parent: (INegatedPatternOperation or IBinaryPatternOperation) and { } combined } => AsksForACase(combined),
+            _ => false
+        };
+
+    /// <summary>Whether the operation reads the value of a OneOf.</summary>
+    private static bool ReadsACase(IOperation read) =>
+        read is IPropertyReferenceOperation { Property.Name: "Value" } value && value.Property.ContainingType.IsUnion();
 }
