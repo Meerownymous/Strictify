@@ -111,6 +111,51 @@ public sealed class InterfaceRequiredRuleTests
             )
         );
 
+    [Theory]
+    [InlineData(
+        """
+        public sealed class Titles : IEnumerable<string>
+        {
+            public IEnumerator<string> GetEnumerator() => Enumerable.Empty<string>().GetEnumerator();
+            IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public sealed class Variables : IReadOnlyDictionary<string, string>
+        {
+            public string this[string key] => key;
+            public IEnumerable<string> Keys => Enumerable.Empty<string>();
+            public IEnumerable<string> Values => Enumerable.Empty<string>();
+            public int Count => 0;
+            public bool ContainsKey(string key) => false;
+            public bool TryGetValue(string key, out string value) { value = key; return false; }
+            public IEnumerator<KeyValuePair<string, string>> GetEnumerator() =>
+                Enumerable.Empty<KeyValuePair<string, string>>().GetEnumerator();
+            IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        }
+        """
+    )]
+    public void Rule_PassesAClassWhoseInterfaceIsACollectionOfDotNet(string snippet) =>
+        Assert.Empty(
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                $"using System.Collections; using System.Collections.Generic; using System.Linq; {snippet}"
+            )
+        );
+
+    [Fact]
+    public void Rule_NamesTheInterfaceToTake() =>
+        Assert.Equal(
+            "'Invoice' implements no interface that names its role. Take one that already stands, such as IEnumerable<T> for a list of things. A new one needs two more likely forms of its behaviour, and an envelope is no such form.",
+            new ReportedDiagnostics(
+                new InterfaceRequiredRule(),
+                "public sealed class Invoice { public string Number() => \"7\"; }"
+            ).Single()
+                .GetMessage()
+        );
+
     [Fact]
     public void Rule_PassesAClassWithTheInterfaceOfItsBaseClass() =>
         Assert.Empty(

@@ -23,11 +23,49 @@ public sealed class FilePosts(string folder) : IPosts
 
 The rule holds for a struct too, and for a record with a method, an operator or a property with a body.
 
+## Which interface to take
+
+Take an interface that already stands, in the code or in .NET. Posts kept in a database are one more `IPosts`, beside
+`FilePosts`:
+
+```csharp
+// Follows it: the IPosts that stands, in another form
+public sealed class DatabasePosts(string connection) : IPosts
+{
+    public string[] Titles() =>
+        new PostsTable(connection)
+            .Titles();
+}
+```
+
+A contract of .NET serves where its words fit the object: titles are an `IEnumerable<string>`, and variables read by
+their name are an `IReadOnlyDictionary<string, string>`. A collection is a list of things, never a box that may hold
+one. A class whose one interface is a collection of .NET passes the rule:
+
+```csharp
+using System.Collections;
+using System.Collections.Generic;
+
+// Follows it: the titles are a list of things
+public sealed class Titles(string folder) : IEnumerable<string>
+{
+    public IEnumerator<string> GetEnumerator() =>
+        Directory.EnumerateFiles(folder)
+            .GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}
+```
+
+A new interface is made only where at least two more forms of the same behaviour are likely soon. An envelope passes
+the behaviour on and is no such form. Where no form comes to mind, the behaviour finds its place in an interface that
+stands. One interface for each class leaves a reader as many names to learn as there are classes.
+
 ## Contracts of .NET count for nothing
 
 `IEquatable<T>`, `IComparable<T>` and the other contracts that [STRICT1002](STRICT1002.md) lists say nothing about a
-role. A class with one of these alone is reported. `IDisposable` and `IAsyncDisposable` alone pass, as the next section
-says.
+role. A class with one of these alone is reported, and one with a collection such as `IEnumerable<T>` passes.
+`IDisposable` and `IAsyncDisposable` alone pass, as the next section says.
 
 ## What passes
 
