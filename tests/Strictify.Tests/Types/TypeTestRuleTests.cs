@@ -55,6 +55,25 @@ public sealed class TypeTestRuleTests
             new ReportedIds(new TypeTestRule(), $"class Posts {{ {member} }}")
         );
 
+    [Fact]
+    public void Rule_PassesAnExtendedPropertyPatternOnAValue() =>
+        Assert.Empty(
+            new ReportedIds(
+                new TypeTestRule(),
+                "class Posts { string Title => \"\"; bool Blank(Posts posts) => posts is { Title.Length: 0 }; }"
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsATypeInAnExtendedPropertyPattern() =>
+        Assert.Equal(
+            ["STRICT1022"],
+            new ReportedIds(
+                new TypeTestRule(),
+                "class Posts { Posts Next => this; object Title => \"\"; bool Is(Posts posts) => posts is { Next.Title: string }; }"
+            )
+        );
+
     [Theory]
     [InlineData("string Named() => nameof(Posts);")]
     [InlineData("System.Type Named() => typeof(Posts);")]
@@ -77,6 +96,8 @@ public sealed class TypeTestRuleTests
     [InlineData("string Named(OneOf.OneOf<string, int> outcome) { switch (outcome.Value) { case string: return \"text\"; case int number: return \"number\"; default: return \"other\"; } }")]
     [InlineData("bool Known(OneOf.OneOf<string, int, bool> outcome) => outcome is { Value: string or int };")]
     [InlineData("bool Stale(OneOf.OneOfBase<string, int> outcome) => outcome is { Value: string };")]
+    [InlineData("OneOf.OneOf<string, int> Outcome => \"\"; bool Stale(Posts posts) => posts is { Outcome.Value: string };")]
+    [InlineData("public interface IPayment { } bool Is(OneOf.OneOf<IPayment, string> outcome) => outcome.Value is IPayment;")]
     public void Rule_PassesATypePatternOnTheValueOfAOneOf(string member) =>
         Assert.Empty(
             new UnionReadIds(new TypeTestRule(), $"class Posts {{ {member} }}")
@@ -103,6 +124,12 @@ public sealed class TypeTestRuleTests
     [InlineData("class Posts { bool Is(object outcome) => outcome is OneOf.OneOf<string, int>; }")]
     [InlineData("class Posts { string Named(OneOf.OneOf<string, int> outcome) => outcome.Value.GetType().Name; }")]
     [InlineData("public interface IPayment { } public sealed class CardPayment : IPayment { } class Posts { decimal Fee(IPayment payment) => payment is CardPayment ? 0.3m : 0m; }")]
+    [InlineData("public interface IPayment { } public sealed class CardPayment : IPayment { } class Posts { bool Is(OneOf.OneOf<IPayment, string> outcome) => outcome.Value is CardPayment; }")]
+    [InlineData("public interface IPayment { } public sealed class CardPayment : IPayment { } class Posts { bool Is(OneOf.OneOf<IPayment, string> outcome) => outcome is { Value: CardPayment }; }")]
+    [InlineData("public interface IPayment { } public sealed class CardPayment : IPayment { } class Posts { int Fee(OneOf.OneOf<IPayment, string> outcome) => outcome.Value switch { CardPayment => 1, _ => 0 }; }")]
+    [InlineData("class Posts { bool Is(OneOf.OneOf<System.Exception, int> outcome) => outcome.Value is System.IO.IOException; }")]
+    [InlineData("class Posts { OneOf.OneOf<string, int> Outcome => \"\"; bool Is(Posts posts) => posts is { Outcome.Value: bool }; }")]
+    [InlineData("class Posts { bool Is(OneOf.OneOf<string, int> first, OneOf.OneOf<string, int> second) => (first.Value, second.Value) is (string, _); }")]
     public void Rule_ReportsATypeTestOnAnythingButTheValueOfAOneOf(string snippet) =>
         Assert.Equal(
             ["STRICT1022"],
