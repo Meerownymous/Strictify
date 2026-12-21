@@ -34,6 +34,7 @@ these alone is reported. [STRICT1002](STRICT1002.md) lists them all.
 - A class whose base class brings the interface, such as an exception
 - A class with tests of xunit, its own or inherited ones, and a class that nests such classes
 - An attribute, a `ref struct` and the class that starts the program, for the language sets their shape
+- An analyzer and a suppressor of Roslyn, for the compiler knows them by the base class `DiagnosticAnalyzer` alone
 
 ## A framework that asks for a base class
 

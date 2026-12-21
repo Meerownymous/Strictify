@@ -5,8 +5,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Types;
 
 /// <summary>
-/// A rule that reports a class or struct without an interface that names its role, apart from a record of values and a
-/// test class.
+/// A rule that reports a class or struct without an interface that names its role, apart from a record of values, a
+/// test class and an analyzer.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceRequiredRule() : RuleEnvelope(
@@ -37,7 +37,14 @@ public sealed class InterfaceRequiredRule() : RuleEnvelope(
         type.TypeKind is TypeKind.Class or TypeKind.Struct &&
         !type.IsStatic && !type.IsImplicitlyDeclared &&
         // A ref struct implements no interface before C# 13.
-        !type.IsRefLikeType && !type.IsAttribute() && !type.HoldsEntryPoint();
+        !type.IsRefLikeType && !type.IsAttribute() && !type.HoldsEntryPoint() && !IsAnalyzer(type);
+
+    /// <summary>
+    /// Whether the compiler loads the class as an analyzer or a suppressor, which it knows by the base class alone.
+    /// </summary>
+    private static bool IsAnalyzer(INamedTypeSymbol type) =>
+        new Lineage(type)
+            .Any(ancestor => ancestor.ToDisplayString() == "Microsoft.CodeAnalysis.Diagnostics.DiagnosticAnalyzer");
 
     private static bool HasARole(INamedTypeSymbol type) =>
         new RoleGivingInterfaces(type.AllInterfaces)

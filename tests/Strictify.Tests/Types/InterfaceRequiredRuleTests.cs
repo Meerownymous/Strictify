@@ -87,6 +87,55 @@ public sealed class InterfaceRequiredRuleTests
         );
 
     [Theory]
+    [InlineData(
+        """
+        public sealed class InvoiceRule : Microsoft.CodeAnalysis.Diagnostics.DiagnosticAnalyzer
+        {
+            public override System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor> SupportedDiagnostics => [];
+            public override void Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext context) { }
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public abstract class InvoiceRuleEnvelope : Microsoft.CodeAnalysis.Diagnostics.DiagnosticAnalyzer
+        {
+            public override System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor> SupportedDiagnostics => [];
+            public override void Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext context) { }
+        }
+        public sealed class InvoiceRule : InvoiceRuleEnvelope { }
+        """
+    )]
+    [InlineData(
+        """
+        public sealed class InvoiceSuppressor : Microsoft.CodeAnalysis.Diagnostics.DiagnosticSuppressor
+        {
+            public override System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.SuppressionDescriptor> SupportedSuppressions => [];
+            public override void ReportSuppressions(Microsoft.CodeAnalysis.Diagnostics.SuppressionAnalysisContext context) { }
+        }
+        """
+    )]
+    public void Rule_PassesAnAnalyzer(string snippet) =>
+        Assert.Empty(
+            new ReportedIds(new InterfaceRequiredRule(), snippet)
+        );
+
+    [Fact]
+    public void Rule_ReportsAClassWithAnotherBaseClassOfTheCompiler() =>
+        Assert.Equal(
+            ["STRICT1003"],
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                """
+                public sealed class InvoiceOptions : Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptions
+                {
+                    public override bool TryGetValue(string key, out string value) { value = key; return true; }
+                }
+                """
+            )
+        );
+
+    [Theory]
     [InlineData("public sealed record Invoice(string Number, int Total);")]
     [InlineData("public readonly record struct Invoice(string Number, int Total);")]
     [InlineData("public sealed record Invoice { public required string Number { get; init; } }")]
