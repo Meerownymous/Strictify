@@ -255,6 +255,150 @@ public sealed class StepLineRuleTests
         );
 
     [Fact]
+    public void Rule_PassesAConstructionOfValuesAsAnArgument() =>
+        Assert.Empty(
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+                using System.Linq;
+                using System.Threading.Tasks;
+
+                public sealed record Like(string Author, int Count, string Text);
+
+                public class Likes(string author)
+                {
+                    private int Shown(Like like) => like.Count;
+
+                    public int Show(string text) => Shown(new Like(author, 1, text.Trim()));
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesConstructionsOfValuesSideBySide() =>
+        Assert.Empty(
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+                using System.Linq;
+                using System.Threading.Tasks;
+
+                public sealed record Like(string Author);
+
+                public class Likes(string author)
+                {
+                    private string Shown(Like first, Like second) => first.Author + second.Author;
+
+                    public string Show(Like like) => Shown(new Like(author), new Like(like.Author));
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesAConstructionOfValuesInALaterCall() =>
+        Assert.Empty(
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+                using System.Linq;
+                using System.Threading.Tasks;
+
+                public sealed record Like(string Author);
+
+                public class Likes(Like[] likes)
+                {
+                    public int Count(string author) =>
+                        likes.Where(like => like.Author == author)
+                            .Append(new Like(author))
+                            .Count();
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAConstructionThatHoldsACallWithArguments() =>
+        Assert.Equal(
+            ["STRICT2005", "STRICT2005"],
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+                using System.Linq;
+                using System.Threading.Tasks;
+
+                public sealed record Like(int Count);
+
+                public class Likes
+                {
+                    private int Shown(Like like) => like.Count;
+
+                    public int Show(int count) =>
+                        Shown(new Like(Math.Abs(count)));
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAConstructionOfAConstructionOnTheLineOfItsCall() =>
+        Assert.Equal(
+            ["STRICT2005"],
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+                using System.Linq;
+                using System.Threading.Tasks;
+
+                public sealed record Like(string Author);
+
+                public sealed record Liked(Like Like);
+
+                public class Likes(string author)
+                {
+                    private string Shown(Liked liked) => liked.Like.Author;
+
+                    public string Show() =>
+                        Shown(new Liked(new Like(author)));
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesAConstructionOfAConstructionOnALineOfItsOwn() =>
+        Assert.Empty(
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+                using System.Linq;
+                using System.Threading.Tasks;
+
+                public sealed record Like(string Author);
+
+                public sealed record Liked(Like Like);
+
+                public class Likes(string author)
+                {
+                    private string Shown(Liked liked) => liked.Like.Author;
+
+                    public string Show() =>
+                        Shown(
+                            new Liked(new Like(author))
+                        );
+                }
+                """
+            )
+        );
+
+    [Fact]
     public void Rule_PassesALambdaHoldingOneCall() =>
         Assert.Empty(
             new ReportedIds(

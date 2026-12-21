@@ -42,6 +42,10 @@ These count as values, and any number of them may share a line:
 | --- | --- |
 | a call without arguments | `Show(order.Invoice())` |
 | a target-typed construction | `Show(new(order))` |
+| a construction of values | `Show(new Invoice(order, 1))` |
 | a lambda that holds one call | `posts.Any(post => known.Contains(post))` |
 | whatever an interpolated string or an attribute holds | `$"{posts.Distinct().Count()}"` |
 | a chain that starts at a value the code spells out | `"draft,paid".Split(',').Count()` |
+
+A construction of values takes only names, literals and the values above. A construction that takes one with
+arguments is a step, as a call with arguments is: `new Cached(new Posts(db))`.

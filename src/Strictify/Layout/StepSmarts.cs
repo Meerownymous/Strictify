@@ -42,8 +42,8 @@ public static class StepSmarts
             .Value();
 
     /// <summary>
-    /// How deep steps with arguments lie inside each other: a lambda takes one level off its body, and a target-typed
-    /// construction is a value.
+    /// How deep steps with arguments lie inside each other: a lambda takes one level off its body, and a construction of
+    /// values is a value.
     /// </summary>
     public static int StepDepth(this SyntaxNode node) =>
         new StepDepth(node)
