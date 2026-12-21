@@ -92,7 +92,9 @@ needs the secret `NUGET_API_KEY`.
 
 ## Texts
 
-`scripts/prose-check` and the workflow `prose` hold a text to its form. A sentence has twenty-five words at most.
+`scripts/prose-check` and the workflow `prose` hold a text to its form. The workflow holds the title of each commit
+that a pull request brings with `prose-check commit`, and leaves the commits of its base alone. A sentence has
+twenty-five words at most.
 
 | Text | Blocks | Limit |
 | --- | --- | --- |
