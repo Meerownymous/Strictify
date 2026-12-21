@@ -70,6 +70,19 @@ public sealed class InterfaceRequiredRuleTests
             )
         );
 
+    [Theory]
+    [InlineData("public readonly struct Lease : System.IDisposable { public void Dispose() { } }")]
+    [InlineData(
+        """
+        public abstract class LeaseEnvelope : System.IDisposable { public void Dispose() { } }
+        public sealed class Lease : LeaseEnvelope { }
+        """
+    )]
+    public void Rule_PassesAStructAndAClassOfOurBaseClassThatAreDisposableAlone(string snippet) =>
+        Assert.Empty(
+            new ReportedIds(new InterfaceRequiredRule(), snippet)
+        );
+
     [Fact]
     public void Rule_PassesADisposableClassWithInterface() =>
         Assert.Empty(
@@ -191,6 +204,11 @@ public sealed class InterfaceRequiredRuleTests
     [Theory]
     [InlineData("Shop", "namespace Shop; public abstract class Converter { }", "Shop.Converter")]
     [InlineData("System.IO.Piping", "namespace System.IO; public abstract class Pipe { }", "System.IO.Pipe")]
+    [InlineData(
+        "Microsoft.AspNetCore.SignalR.Core",
+        "namespace Microsoft.AspNetCore.SignalR; public abstract class Hub : System.IDisposable { public void Dispose() { } }",
+        "Microsoft.AspNetCore.SignalR.Hub"
+    )]
     public void Rule_ReportsAClassOfAnAbstractClassOfAnotherProject(string project, string baseSnippet, string baseClass) =>
         Assert.Equal(
             ["STRICT1003"],
@@ -221,6 +239,48 @@ public sealed class InterfaceRequiredRuleTests
                 namespace System.IO { public abstract class Pipe { } }
                 public sealed class FilePipe : System.IO.Pipe { }
                 """
+            )
+        );
+
+    [Theory]
+    [InlineData("public sealed class Notes : System.IO.MemoryStream { }")]
+    [InlineData(
+        """
+        public class Renamer : System.Linq.Expressions.ExpressionVisitor { }
+        public sealed class TitleRenamer : Renamer { }
+        """
+    )]
+    [InlineData(
+        """
+        public class Log : System.IO.Stream
+        {
+            public override bool CanRead => false;
+            public override bool CanSeek => false;
+            public override bool CanWrite => false;
+            public override long Length => 0;
+            public override long Position { get => 0; set { } }
+            public override void Flush() { }
+            public override int Read(byte[] buffer, int offset, int count) => 0;
+            public override long Seek(long offset, System.IO.SeekOrigin origin) => 0;
+            public override void SetLength(long value) { }
+            public override void Write(byte[] buffer, int offset, int count) { }
+        }
+        public sealed class FileLog : Log { }
+        """
+    )]
+    public void Rule_ReportsAClassBelowAConcreteClass(string snippet) =>
+        Assert.Equal(
+            ["STRICT1003"],
+            new ReportedIds(new InterfaceRequiredRule(), snippet)
+        );
+
+    [Fact]
+    public void Rule_ReportsAClassOfAnAbstractClassOfRoslyn() =>
+        Assert.Equal(
+            ["STRICT1003"],
+            new ReportedIds(
+                new InterfaceRequiredRule(),
+                "public sealed class TitleWalker : Microsoft.CodeAnalysis.CSharp.CSharpSyntaxWalker { }"
             )
         );
 
