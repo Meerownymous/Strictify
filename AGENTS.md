@@ -18,7 +18,7 @@ the rules asks for it:
 
 | Rule | What passes | Why |
 | --- | --- | --- |
-| `STRICT1003` | a rule and `RuleEnvelope` without an interface | the compiler knows a rule by the base class `DiagnosticAnalyzer` |
+| `STRICT1003` | `ConfigOptions` and `EditorConfigOptions` of the tests, with a pragma each | the compiler takes options only as its own base classes, which have no interface |
 | `STRICT1016` | `is null` and `is not null` on an answer of Roslyn | Roslyn answers null for what the code lacks |
 | `STRICT1021` | one cast where a rule registers | Roslyn hands over each symbol, node and operation as its base class |
 | `STRICT1022` | a type pattern on a symbol, a node or an operation | Roslyn tells what it found by the class alone |
