@@ -100,6 +100,6 @@ twenty-five words at most.
 | --- | --- | --- |
 | Commit message | an order that begins with its verb | 20 words |
 | Issue title, pull request title | an order that begins with its verb | 15 words |
-| Issue | Situation, `## Why`, `## Wish` with its goal first, `## Done when` | 150 words |
+| Issue | `**Goal:**` in a line of its own, `## Why`, `## Today`, `## Done when` | 150 words |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words |
 | README, page of a rule | text and code | 4 sentences in a row, 72 characters in a line of code |
