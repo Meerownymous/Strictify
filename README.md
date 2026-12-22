@@ -1,4 +1,87 @@
 # Strictify
 
-Strictify holds C# code to a set of design rules while it compiles. The rules come as two packages with different
-severities: `Strictify.Tolerant` and `Strictify.Harsh`.
+Strictify holds C# code to a set of design rules while it compiles. A breach shows where it is written, in the editor
+and in the build:
+
+```text
+Person.cs(7,21): STRICT1002: 'Person' implements 2 interfaces.
+Split it into one class for each interface, or let one decorate
+the other.
+```
+
+The rules come as two packages. `Strictify.Tolerant` warns, and `Strictify.Harsh` fails the build.
+
+## Tolerant shows what the rules find
+
+As a developer, I want to see where my code leaves the rules while it still builds.
+
+```bash
+dotnet add package Strictify.Tolerant --prerelease
+```
+
+Every rule warns. An existing project can start here and work through its warnings.
+
+## Harsh keeps the code to the rules
+
+As a developer, I want a breach to stop the build before it reaches a colleague.
+
+```bash
+dotnet add package Strictify.Harsh --prerelease
+```
+
+A rule fails the build, and the few that ask for judgement only warn. The page of a rule names its severity.
+
+An analyzer that does not load fails the build too, for a rule that did not run looks like code without a breach. This
+holds for a broken analyzer of another package as well, since all share the codes CS8032, CS8033, CS8034 and CS9057.
+
+## An .editorconfig sets each rule to your liking
+
+As a developer, I want to choose the severity of a single rule for my project.
+
+```ini
+[*.cs]
+# A breach of this rule fails the build, with Tolerant too.
+dotnet_diagnostic.STRICT1002.severity = error
+```
+
+The severity can be `error`, `warning`, `suggestion` or `none`. It wins over both packages, so it raises Tolerant and
+lowers Harsh.
+
+One key sets all rules at once, and a line for a single rule wins over it:
+
+```ini
+[*.cs]
+dotnet_analyzer_diagnostic.category-Strictify.severity = warning
+```
+
+The key for every analyzer, `dotnet_analyzer_diagnostic.severity`, sets Harsh and leaves Tolerant at its warnings.
+
+## A project takes one of the two
+
+Both packages hold the same rules at different severities. With both in one project, nothing would say which severity
+counts. The build fails and asks to choose one.
+
+```xml
+<ItemGroup>
+  <PackageReference
+    Include="Strictify.Harsh"
+    Version="0.1.0-preview.1"
+    PrivateAssets="all" />
+</ItemGroup>
+```
+
+The package serves the project that references it. `PrivateAssets="all"` keeps it out of the packages that you publish
+yourself, and `dotnet add package` writes that line for you. Where you list `IncludeAssets`, name `build` among them, for
+the rules lie there.
+
+---
+
+## Rules
+
+Each rule has a page with its reason, an example and its severities:
+[docs/rules](https://github.com/Meerownymous/Strictify/tree/main/docs/rules).
+
+## Requirements
+
+Strictify needs the SDK of .NET 8 or newer, and your project may target any framework. An older compiler cannot run the
+rules and says so with CS9057: Harsh fails the build, and Tolerant warns.

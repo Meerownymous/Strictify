@@ -1,0 +1,19 @@
+<Project>
+
+    <!--
+      The documentation file makes the compiler resolve every cref in a comment, and an unresolved one fails the build.
+      CS1591 stays off: it would ask for a comment on every member, the ones documented on their interface included.
+
+      CS8032, CS8033, CS8034 and CS9057 report an analyzer that did not load. They are errors, for a rule that did not
+      run would look like code without a breach.
+    -->
+    <PropertyGroup>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+        <WarningsAsErrors>$(WarningsAsErrors);nullable;CS1574;CS1580;CS1581;CS1584;CS1710;CS1723</WarningsAsErrors>
+        <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS8033;CS8034;CS9057</WarningsAsErrors>
+    </PropertyGroup>
+
+</Project>

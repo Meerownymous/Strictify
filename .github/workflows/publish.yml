@@ -1,0 +1,33 @@
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version of both packages, such as 0.1.0-preview.1
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - run: dotnet test --configuration Release
+
+      # The check leaves the packages it has proven in artifacts/, and those go to NuGet.
+      - run: scripts/package-check "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+
+      # A second run passes over a package that the first one published.
+      - run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
