@@ -1,11 +1,9 @@
 name: publish
 
 on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: The version of both packages, such as 0.1.0-preview.1
-        required: true
+  push:
+    # The tag is the version of both packages, such as 0.1.0-preview.1.
+    tags: ['[0-9]*']
 
 permissions:
   contents: read
@@ -27,7 +25,7 @@ jobs:
       # The check leaves the packages it has proven in artifacts/, and those go to NuGet.
       - run: scripts/package-check "$VERSION"
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ github.ref_name }}
 
       # The key lasts an hour, so it is asked for right before the push.
       - uses: NuGet/login@v1

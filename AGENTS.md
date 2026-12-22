@@ -87,8 +87,9 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 
 ## Publish
 
-The maintainer runs the workflow `publish` by hand and enters the version. It repeats the tests and the check.
-NuGet takes each version once, so a run with a published version is green and publishes nothing.
+The maintainer tags a commit of `main` with the version, such as `0.1.0-preview.1`, and pushes the tag. That starts the
+workflow `publish`, which repeats the tests and the check. NuGet takes each version once, so every release needs a new
+tag.
 
 The workflow stores no key, for nuget.org trusts it through a policy under Trusted Publishing. The policy names the
 owner `Meerownymous`, the repository `Strictify` and the workflow file `publish.yml`. The repository secret `NUGET_USER`
