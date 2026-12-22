@@ -13,12 +13,13 @@ public sealed class ReportedIds(
     params MetadataReference[] projects
 ) : IEnumerable<string>
 {
-    public ReportedIds(DiagnosticAnalyzer rule, string snippet)
+    public ReportedIds(DiagnosticAnalyzer rule, string snippet, string editorConfig = "")
         : this(
             rule,
             [
                 CSharpSyntaxTree.ParseText(snippet, path: "Snippet.cs")
-            ]
+            ],
+            editorConfig
         )
     { }
 

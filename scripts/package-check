@@ -4,7 +4,8 @@
 #
 # usage: scripts/package-check [VERSION]
 #
-# A rule is proven by two files: docs/rules/ID.md names its severities, and tests/Breaches/ID.cs breaks it.
+# A rule is proven by two files: docs/rules/ID.md names its severities, and tests/Breaches/ID.cs breaks it. A third,
+# tests/Passes/ID.cs, may hold code that the rule has to pass, with the lines of its .editorconfig in ID.editorconfig.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -28,17 +29,21 @@ harsh_severity() {
     awk -F ' *[|] *' '$2 == "warning" { print $3; exit }' "$repo/docs/rules/$1.md"
 }
 
-# Sets up a project that breaks every rule and references the given packages.
+# Sets up a project that breaks every rule and references the given packages, beside the stubs of the libraries.
 project() {
     local name="$1"
     shift
-    mkdir "$work/$name"
+    mkdir -p "$work/$name/Passes"
     cp "$repo"/tests/Breaches/*.cs "$work/$name/"
+    cp "$repo"/tests/Passes/*.cs "$work/$name/Passes/"
+    for options in "$repo"/tests/Passes/*.editorconfig; do
+        [ ! -f "$options" ] || { echo "[$(basename "$options" .editorconfig).cs]"; cat "$options"; echo; }
+    done > "$work/$name/Passes/.editorconfig"
     {
         echo '<Project Sdk="Microsoft.NET.Sdk">'
         echo '  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>'
         echo '  <ItemGroup>'
-        for package in "$@"; do
+        for package in LibraryStubs "$@"; do
             echo "    <PackageReference Include=\"$package\" Version=\"$version\" />"
         done
         echo '  </ItemGroup>'
@@ -69,13 +74,15 @@ breaks() {
     ! dotnet build "$work/$1" > "$work/$1.log" 2>&1 || failed "$1 was to fail its build" "$1"
 }
 
-# Each rule reports its own breach with the given severity, or with the one its page names for Harsh.
+# Each rule reports its own breach with the given severity, or with the one its page names for Harsh, and passes the code
+# it has to pass. A build reports for the projects it references too, and the third argument names one of them.
 reports() {
-    local severity
+    local severity project="${3:-$1}"
     for rule in $rules; do
         severity="${2:-$(harsh_severity "$rule")}"
         [ -n "$severity" ] || failed "docs/rules/$rule.md names no severity for Harsh"
-        grep -q "$rule\.cs(.*: $severity $rule:" "$work/$1.log" || failed "$1 was to report $rule as $severity" "$1"
+        grep -q "/$project/$rule\.cs(.*: $severity $rule:" "$work/$1.log" || failed "$1 was to report $rule as $severity" "$1"
+        ! grep -q "/$project/Passes/$rule\.cs(.*: .* $rule:" "$work/$1.log" || failed "$1 was to pass Passes/$rule.cs" "$1"
     done
 }
 
@@ -94,11 +101,14 @@ done
 
 dotnet pack "$repo/src/Strictify" --configuration Release --output "$work/packages" -p:Version="$version"
 
-# The projects take their packages from this pack alone, into a cache of their own.
+# The stubs stay out of the folder that ends up in artifacts/, for that one is published.
+dotnet pack "$repo/tests/LibraryStubs" --configuration Release --output "$work/stubs" -p:Version="$version"
+
+# The projects take their packages from these packs alone, into a cache of their own.
 export NUGET_PACKAGES="$work/cache"
 cat > "$work/nuget.config" <<CONFIG
 <configuration>
-    <packageSources><clear /><add key="check" value="$work/packages" /></packageSources>
+    <packageSources><clear /><add key="check" value="$work/packages" /><add key="stubs" value="$work/stubs" /></packageSources>
 </configuration>
 CONFIG
 
@@ -180,11 +190,22 @@ echo "An analyzer that does not load fails the build with Harsh and warns with T
 project library Strictify.Tolerant
 project app
 echo '<Project><ItemGroup><ProjectReference Include="../library/library.csproj" /></ItemGroup></Project>' > "$work/app/Directory.Build.props"
-sed -i.bak 's/^namespace Breaches/namespace App/' "$work"/app/*.cs && rm "$work"/app/*.bak
+sed -i.bak 's/^namespace /namespace App./' "$work"/app/*.cs "$work"/app/Passes/*.cs
+rm "$work"/app/*.bak "$work"/app/Passes/*.bak
 builds app
-reports app warning
+reports app warning library
 ! grep -Eq "/app/.*(warning|error) STRICT" "$work/app.log" || failed "app was to be free of the rules of its library" app
 echo "A library keeps the rules to itself."
+
+# The cache of the packages is a folder of any name here, as NUGET_PACKAGES allows it.
+project referring Strictify.Tolerant
+cp "$work/app/Directory.Build.props" "$work/referring/"
+cp "$work"/app/*.cs "$work/referring/"
+cp "$work"/app/Passes/*.cs "$work/referring/Passes/"
+builds referring
+reports referring warning
+grep -rqx "build_property.StrictifyProjects = library" "$work"/referring/obj || failed "referring was to name its one project"
+echo "The rules know the projects of the code from its packages."
 
 rm -rf "$repo/artifacts"
 cp -R "$work/packages" "$repo/artifacts"

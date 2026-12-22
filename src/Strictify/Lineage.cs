@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 
-namespace Strictify.Types;
+namespace Strictify;
 
 /// <summary>A class followed by each of its base classes, nearest first.</summary>
 public sealed class Lineage(INamedTypeSymbol type) : IEnumerable<INamedTypeSymbol>

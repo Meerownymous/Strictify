@@ -5,7 +5,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>Reports a class or struct with more than one interface, its base classes in the same project included.</summary>
+/// <summary>
+/// A rule that reports a class or struct with more than one interface, its base classes in the same project included.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceCountRule() : RuleEnvelope(
     "STRICT1002",

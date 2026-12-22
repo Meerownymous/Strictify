@@ -1,4 +1,6 @@
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
 using Strictify.Types;
 using Xunit;
 
@@ -56,7 +58,7 @@ public sealed class SymbolSmartsTests
     [Theory]
     [InlineData("Marked.cs", "true", "Person.cs")]
     [InlineData("Person.Designer.cs", "false", "Person.Designer.cs")]
-    public void AuthoredLocation_FollowsTheEditorConfigOnWhatIsGenerated(string firstFile, string generated, string reportedFile) =>
+    public void AuthoredLocation_FollowsTheEditorConfigOnWhatIsGenerated(string firstFile, string generatedCode, string reportedFile) =>
         Assert.Equal(
             [reportedFile],
             new ReportedDiagnostics(
@@ -72,12 +74,12 @@ public sealed class SymbolSmartsTests
                         path: "Person.cs"
                     )
                 ],
-                $"[{firstFile}]\ngenerated_code = {generated}"
+                $"[{firstFile}]\ngenerated_code = {generatedCode}"
             ).Select(diagnostic => $"{diagnostic.Location.SourceTree?.FilePath}")
         );
 
     [Fact]
-    public void AuthoredLocation_IsTheFirstOfTwoWrittenParts() =>
+    public void AuthoredLocation_IsTheFirstOfTwoAuthoredParts() =>
         Assert.Equal(
             ["Name.cs"],
             new ReportedDiagnostics(
@@ -100,4 +102,152 @@ public sealed class SymbolSmartsTests
                 ]
             ).Select(diagnostic => $"{diagnostic.Location.SourceTree?.FilePath}")
         );
+
+    [Theory]
+    [InlineData("[Xunit.Fact]", true)]
+    [InlineData("[Xunit.Theory]", true)]
+    [InlineData("[System.Obsolete]", false)]
+    [InlineData("", false)]
+    public void IsTest_IsTrueOfAMethodThatXunitRuns(string attribute, bool run) =>
+        Assert.Equal(
+            run,
+            new SnippetDeclarations($"public class PersonTests {{ {attribute} public void Greets() {{ }} }}")
+                .Single()
+                .GetMembers("Greets")
+                .Single()
+                .IsTest()
+        );
+
+    [Theory]
+    [InlineData("public class PersonTests { public int Age() => 36; [Xunit.Fact] public void Greets() { } }", true)]
+    [InlineData("public class Person { public int Age() => 36; }", false)]
+    public void HoldsTests_IsTrueOfAClassWithATest(string snippet, bool holding) =>
+        Assert.Equal(
+            holding,
+            new SnippetDeclarations(snippet)
+                .Single()
+                .HoldsTests()
+        );
+
+    [Theory]
+    [InlineData("public class PersonTests { [Xunit.Fact] public void Greets() { } }", true)]
+    [InlineData("public class PersonTests { public class Named { [Xunit.Fact] public void Greets() { } } }", true)]
+    [InlineData("public class Person { public class Name { public int Length() => 3; } }", false)]
+    public void IsTestClass_IsTrueOfAClassThatHoldsOrNestsTests(string snippet, bool testing) =>
+        Assert.Equal(
+            testing,
+            new SnippetDeclarations(snippet)
+                .Single()
+                .IsTestClass()
+        );
+
+    [Theory]
+    [InlineData("public class Person { public class Name { } }", true)]
+    [InlineData("class Person { public class Name { } }", false)]
+    [InlineData("public class Person { private class Name { } }", false)]
+    public void IsPubliclyVisible_AsksForEverythingAround(string snippet, bool visible) =>
+        Assert.Equal(
+            visible,
+            new SnippetDeclarations(snippet)
+                .Single()
+                .GetTypeMembers("Name")
+                .Single()
+                .IsPubliclyVisible()
+        );
+
+    [Theory]
+    [InlineData("/// <summary>A person.</summary>", true)]
+    [InlineData("/// <inheritdoc/>", true)]
+    [InlineData("/** <summary>A person.</summary> */", true)]
+    [InlineData("/**\n * <summary>A person.</summary>\n */", true)]
+    [InlineData("/**/", false)]
+    [InlineData("// A person.", false)]
+    [InlineData("//// A person.", false)]
+    [InlineData("/* A person. */", false)]
+    [InlineData("", false)]
+    public void IsDocumented_ReadsTheDocCommentOfAProjectWithoutDocumentationFile(string comment, bool read) =>
+        Assert.Equal(
+            read,
+            new SnippetDeclarations(
+                CSharpSyntaxTree.ParseText(
+                    $"{comment}\npublic interface IPerson {{ }}",
+                    new CSharpParseOptions(documentationMode: DocumentationMode.None)
+                )
+            ).Single()
+                .IsDocumented()
+        );
+
+    [Theory]
+    [InlineData("/// <summary>A person.</summary>", true)]
+    [InlineData("/** <summary>A person.</summary> */", true)]
+    [InlineData("// A person.", false)]
+    public void IsDocumented_ReadsTheDocCommentOfAProjectWithDocumentationFile(string comment, bool read) =>
+        Assert.Equal(
+            read,
+            new SnippetDeclarations($"{comment}\npublic interface IPerson {{ }}")
+                .Single()
+                .IsDocumented()
+        );
+
+    [Theory]
+    [InlineData("void Greet();", "Greet")]
+    [InlineData("event System.Action Greeted;", "Greeted")]
+    [InlineData("string Name { get; }", "Name")]
+    public void IsDocumented_ReadsTheDocCommentOfAMember(string member, string name) =>
+        Assert.True(
+            new SnippetDeclarations($"public interface IPerson {{\n/// <summary>A greeting.</summary>\n{member} }}")
+                .Single()
+                .GetMembers(name)
+                .Single()
+                .IsDocumented()
+        );
+
+    [Fact]
+    public void IsDocumented_LeavesAMemberWithoutTheCommentOfItsClass() =>
+        Assert.False(
+            new SnippetDeclarations("/// <summary>A person.</summary>\npublic interface IPerson { void Greet(); }")
+                .Single()
+                .GetMembers("Greet")
+                .Single()
+                .IsDocumented()
+        );
+
+    [Theory]
+    [InlineData("build_property.StrictifyProjects = Library", "App|Library")]
+    [InlineData("build_property.StrictifyProjects = Library,Package", "App|Library|Package")]
+    [InlineData("", "App")]
+    public void IsOfTheCode_IsTrueOfTheProjectAndOfThoseTheBuildNames(string editorConfig, string assemblies)
+    {
+        var compilation = CSharpCompilation.Create(
+            "App",
+            [],
+            new PlatformReferences()
+                .Append(
+                    CSharpCompilation.Create("Library")
+                        .ToMetadataReference()
+                ).Append(
+                    CSharpCompilation.Create("Package")
+                        .ToMetadataReference()
+                )
+        );
+        Assert.Equal(
+            assemblies,
+            string.Join(
+                "|",
+                compilation.SourceModule
+                    .ReferencedAssemblySymbols
+                    .Append(compilation.Assembly)
+                    .Where(assembly =>
+                        assembly.IsOfTheCode(
+                            compilation,
+                            new AnalyzerOptions(
+                                [],
+                                new EditorConfigOptions(editorConfig)
+                            )
+                        )
+                    ).Select(assembly => assembly.Name)
+                    .Order()
+            )
+        );
+    }
 }

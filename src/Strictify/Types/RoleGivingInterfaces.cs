@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Strictify.Types;
 
-/// <summary>Those of the given interfaces that give a class its role: a contract of .NET gives none.</summary>
+/// <summary>Those of the given interfaces that give a class its role, the plumbing of .NET such as IDisposable left out.</summary>
 public sealed class RoleGivingInterfaces(IEnumerable<INamedTypeSymbol> interfaces) : IEnumerable<INamedTypeSymbol>
 {
     public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
@@ -16,10 +16,9 @@ public sealed class RoleGivingInterfaces(IEnumerable<INamedTypeSymbol> interface
 
     /// <summary>Whether the interface is plumbing of the language, which says nothing about a role.</summary>
     private bool IsOfDotNet(INamedTypeSymbol contract) =>
+        new IsDisposal(contract).Holds() ||
         FullName(contract) switch
         {
-            "System.IDisposable" => true,
-            "System.IAsyncDisposable" => true,
             "System.IEquatable`1" => true,
             "System.IComparable`1" => true,
             "System.Collections.IEnumerable" => interfaces.Any(BringsGenericEnumerable),

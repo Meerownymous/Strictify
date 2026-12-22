@@ -8,11 +8,23 @@ The general rules live in the maintainer's Home repo, which is private: `docs/na
 `docs/writing.md` and `docs/workflow.md`. This file names what Strictify adds or does differently.
 
 - Strictify is the general source of these rules. A rule names no word of a project that uses it.
-- A rule wears `RuleEnvelope`, for the compiler asks for the base class `DiagnosticAnalyzer` in place of an interface.
-- Roslyn hands a rule its symbol or node as the base type. One cast where the rule registers is the exception to the
-  rule against casts.
 - The rules stay on version 4.8.0 of Microsoft.CodeAnalysis.CSharp, the compiler of the .NET 8 SDK. A newer version
   shuts out every older SDK.
+
+### Exceptions of this repo
+
+The code of this repo follows the rules it holds others to. It leaves them where the compiler's API or the subject of
+the rules asks for it:
+
+| Rule | What passes | Why |
+| --- | --- | --- |
+| `STRICT1003` | `ConfigOptions` and `EditorConfigOptions` of the tests, with a pragma each | the compiler takes options only as its own base classes, which have no interface |
+| `STRICT1016` | `is null` and `is not null` on an answer of Roslyn | Roslyn answers null for what the code lacks |
+| `STRICT1021` | one cast where a rule registers | Roslyn hands over each symbol, node and operation as its base class |
+| `STRICT1022` | a type pattern on a symbol, a node or an operation | Roslyn tells what it found by the class alone |
+| `STRICT4003`, `STRICT4004` | the word type in comments and names | the rules are about types, and so is the language of Roslyn |
+| `STRICT4004` in `tests/Strictify.Tests`, off in the `.editorconfig` | the word type in the name of a test | a test is named for what its rule reports |
+| `STRICT4001` in `src`, listed in the `.editorconfig` | a class of `IFact` or `IScalar` without that noun | a fact is named for what holds, and a scalar for its value |
 
 ## Build and test
 
@@ -39,8 +51,39 @@ A rule is four new files, and no standing file changes:
 - A rule reports a symbol at its `AuthoredLocation`. The compiler drops a report in a generated part of a class.
 - The third row of the page's table reads `| warning | error |`, or `| warning | warning |` for a rule that warns with
   Harsh. `package-check` holds the rule to it.
-- A breach file compiles without a package. A type of a library, such as `Xunit.FactAttribute`, is declared in it.
+- `Rules_PassTheExamplesThatFollowThem` holds the code of every page to all rules, less what stands under
+  `// Breaks the rule`.
 - All breach files compile together, so the types of each have a namespace of their own.
+- A library type in a breach, such as `Xunit.FactAttribute`, comes from `tests/LibraryStubs`. `package-check` packs it,
+  so the breach meets the type in a package.
+
+A fifth and a sixth file are there for a rule that needs them:
+
+| File | What it holds |
+| --- | --- |
+| `tests/Passes/<ID>.cs` | code that the rule passes in a real project, such as a class of a package |
+| `tests/Passes/<ID>.editorconfig` | the options for that file alone, one line for each |
+
+### What the rules share
+
+A part that serves several folders lies in `src/Strictify` itself. A part of one folder stays in it.
+
+| Part | What it gives |
+| --- | --- |
+| `symbol.AuthoredLocation(options)` | the place of a report, outside the generated files |
+| `new ListedNames(options, place, "strictify.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
+| `assembly.IsOfTheCode(compilation, options)` | whether a project of the code holds it, and no package or SDK |
+| `member.IsTest()`, `type.HoldsTests()` | whether xunit runs it, or one of its members |
+| `type.IsTestClass()` | whether the class has tests, inherits them or nests a class that has them |
+| `symbol.IsPubliclyVisible()`, `symbol.IsDocumented()` | whether a caller sees it, and whether it has a doc comment |
+| `trivia.IsDocComment()` | whether it is a doc comment, in a project without a documentation file too |
+| `new Lineage(type)` | a class and its base classes, nearest first |
+
+- A smart answers through one object that wears `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`.
+- An option's key begins with `strictify.` and is written in small letters. The page of its rule explains it.
+- A test hands its options to `ReportedIds` or `ReportedDiagnostics` as the lines of an `.editorconfig`.
+- A project without a documentation file reads `///` as an ordinary comment. `DocumentationMode.None` shows it to a test.
+- `Strictify.targets` hands the rules the names of the referenced projects, for a path tells no package from a project.
 
 ## Publish
 
@@ -49,12 +92,14 @@ needs the secret `NUGET_API_KEY`.
 
 ## Texts
 
-`scripts/prose-check` and the workflow `prose` hold a text to its form. A sentence has twenty-five words at most.
+`scripts/prose-check` and the workflow `prose` hold a text to its form. The workflow holds the title of each commit
+that a pull request brings with `prose-check commit`, and leaves the commits of its base alone. A sentence has
+twenty-five words at most.
 
 | Text | Blocks | Limit |
 | --- | --- | --- |
 | Commit message | an order that begins with its verb | 20 words |
 | Issue title, pull request title | an order that begins with its verb | 15 words |
-| Issue | Situation, `## Why`, `## Wish` with its goal first, `## Done when` | 150 words |
+| Issue | `**Goal:**` in a line of its own, `## Why`, `## Today`, `## Done when` | 150 words |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words |
 | README, page of a rule | text and code | 4 sentences in a row, 72 characters in a line of code |
