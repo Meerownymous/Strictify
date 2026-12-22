@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  # nuget.org trusts this workflow by its identity token, so no lasting key is stored.
+  id-token: write
 
 jobs:
   publish:
@@ -27,7 +29,13 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
 
+      # The key lasts an hour, so it is asked for right before the push.
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       # A second run passes over a package that the first one published.
       - run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}

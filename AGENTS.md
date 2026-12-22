@@ -87,8 +87,12 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 
 ## Publish
 
-The maintainer runs the workflow `publish` by hand and enters the version. It repeats the tests and the check, and it
-needs the secret `NUGET_API_KEY`.
+The maintainer runs the workflow `publish` by hand and enters the version. It repeats the tests and the check.
+NuGet takes each version once, so a run with a published version is green and publishes nothing.
+
+The workflow stores no key, for nuget.org trusts it through a policy under Trusted Publishing. The policy names the
+owner `Meerownymous`, the repository `Strictify` and the workflow file `publish.yml`. The repository secret `NUGET_USER`
+holds the profile name of the nuget.org account that owns the policy.
 
 ## Texts
 
