@@ -55,17 +55,13 @@ public sealed class EnvelopeRule() : RuleEnvelope(
 
     /// <summary>Whether the class is the envelope of the interface, and this project may derive from it.</summary>
     private static bool IsWithinReach(INamedTypeSymbol candidate, INamedTypeSymbol contract, Compilation compilation) =>
-        IsEnvelope(candidate, contract) &&
+        new IsEnvelopeOf(candidate, contract).Holds() &&
         compilation.IsSymbolAccessibleWithin(candidate, compilation.Assembly);
 
     /// <summary>Whether the class is the envelope of the interface or derives from it.</summary>
     private static bool Wears(INamedTypeSymbol type, INamedTypeSymbol contract) =>
         new Lineage(type)
-            .Any(ancestor => IsEnvelope(ancestor, contract));
-
-    /// <summary>Whether the class is abstract and named for the interface that it implements.</summary>
-    private static bool IsEnvelope(INamedTypeSymbol type, INamedTypeSymbol contract) =>
-        type.IsAbstract && $"I{type.Name}" == $"{contract.Name}Envelope" && Implements(type, contract);
+            .Any(ancestor => new IsEnvelopeOf(ancestor, contract).Holds());
 
     /// <summary>Whether the class answers a generic member, which no lambda states, and no class takes a lambda for it.</summary>
     private static bool DoesGenericWork(INamedTypeSymbol type, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
@@ -83,7 +79,7 @@ public sealed class EnvelopeRule() : RuleEnvelope(
     private static bool IsLambdaClass(INamedTypeSymbol type, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
         type.TypeKind == TypeKind.Class
         && !type.IsAbstract
-        && Implements(type, contract)
+        && new ImplementsByItself(type, contract).Holds()
         && SymbolEqualityComparer.Default.Equals(type.ContainingSymbol, envelope.ContainingSymbol)
         && type.InstanceConstructors
             .All(constructor =>
@@ -91,10 +87,6 @@ public sealed class EnvelopeRule() : RuleEnvelope(
                 && constructor.Parameters
                     .All(parameter => parameter.Type.TypeKind == TypeKind.Delegate)
             );
-
-    private static bool Implements(INamedTypeSymbol type, INamedTypeSymbol contract) =>
-        type.Interfaces
-            .Any(implemented => SymbolEqualityComparer.Default.Equals(implemented.OriginalDefinition, contract));
 
     /// <summary>The abstract classes named an envelope in the projects of the code, those of packages and of the SDK left out.</summary>
     private sealed class AllProjectEnvelopes(Compilation compilation, AnalyzerOptions options) : IEnumerable<INamedTypeSymbol>
