@@ -24,6 +24,7 @@ the rules asks for it:
 | `STRICT1022` | a type pattern on a symbol, a node or an operation | Roslyn tells what it found by the class alone |
 | `STRICT4003`, `STRICT4004` | the word type in comments and names | the rules are about types, and so is the language of Roslyn |
 | `STRICT4004` in `tests/Strictify.Tests`, off in the `.editorconfig` | the word type in the name of a test | a test is named for what its rule reports |
+| `STRICT4010` | `RuleEnvelope`, `NameRuleEnvelope` and `CommentRuleEnvelope` | Roslyn knows a rule by its base class `DiagnosticAnalyzer` alone, which has no interface |
 | `STRICT4001` in `src`, listed in the `.editorconfig` | a class of `IFact` or `IScalar` without that noun | a fact is named for what holds, and a scalar for its value |
 
 ## Build and test
@@ -77,6 +78,8 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 | `type.IsTestClass()` | whether the class has tests, inherits them or nests a class that has them |
 | `symbol.IsPubliclyVisible()`, `symbol.IsDocumented()` | whether a caller sees it, and whether it has a doc comment |
 | `trivia.IsDocComment()` | whether it is a doc comment, in a project without a documentation file too |
+| `new IsEnvelopeOf(type, contract)` | whether the class is the envelope of the interface |
+| `new ImplementsByItself(type, contract)` | whether the class itself declares the interface, whatever its type arguments |
 | `new Lineage(type)` | a class and its base classes, nearest first |
 
 - A smart answers through one object that wears `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`.
