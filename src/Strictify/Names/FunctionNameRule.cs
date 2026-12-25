@@ -56,7 +56,7 @@ public sealed class FunctionNameRule() : RuleEnvelope(
         && madeType.SpecialType != SpecialType.System_Boolean
         && !IsTask(madeType);
 
-    /// <summary>The type a task yields, the type itself where it is no task.</summary>
+    /// <summary>The type a task yields, the type itself if it is no task.</summary>
     private static ITypeSymbol Awaited(ITypeSymbol result) =>
         result is INamedTypeSymbol { Arity: 1 } task && IsTask(task)
             ? task.TypeArguments[0]

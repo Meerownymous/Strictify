@@ -19,13 +19,13 @@ public sealed class RetryingClient : IClient { }
 public sealed class RetryingClient : IClient { }
 ```
 
-The rule reads the `<summary>` and the `<remarks>`, each by itself. It reports five things:
+The rule reads the `<summary>` and the `<remarks>`, each by itself. It reports the first of these it finds:
 
 - several sentences
 - more than 25 words, where a piece of code or a reference counts as one
 - "the given" more than once
 - a semicolon, which hides a second sentence
-- "where" for a condition, right behind "none", "null", "nothing", "empty", "true" or "false"
+- "where" for a condition, right behind an answer such as "or none"
 
 ```csharp
 // Breaks the rule
@@ -37,12 +37,16 @@ public delegate int Counted(string order);
 public delegate string Found(int number);
 
 // Follows it
+/// <summary>The place of an order in its cart.</summary>
+public delegate int Counted(string order);
+
 /// <summary>The order, or None if there is none.</summary>
 public delegate string Found(int number);
 ```
 
-Behind any other word, "where" may name a place, so the rule leaves it alone. It also leaves out what stands in `<c>`,
-`<code>` or `<see>`.
+The answers are "none", "null", "nothing", "empty", "true" and "false". They begin the comment, or follow "or", "and"
+or a punctuation mark. Any other "where" may name a place, so the rule passes it, as it does all that stands in
+`<c>`, `<code>` or `<see>`.
 
 It works in a project without a documentation file too.
 

@@ -25,7 +25,7 @@ public sealed class AsProse(string comment) : ScalarEnvelope<string>(() =>
     private const string LINE_BEGINNING = @"^[ \t]*(?:///|/\*\*|\*(?!/))";
 
     private const string CODE =
-        @"<(c|code)\b[^>]*>.*?</\1>|<(?:see|seealso|paramref|typeparamref)\b[^>]*/>";
+        @"<(?:see|seealso|paramref|typeparamref)\b[^>]*/>|<(c|code|see|seealso)\b[^>]*>.*?</\1>";
 
     private const string TAG = @"<!--.*?-->|<[^>]+>";
 

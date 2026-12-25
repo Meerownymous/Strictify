@@ -61,7 +61,7 @@ public sealed class ExpressionBodyLineRule() : RuleEnvelope(
                 Operand(body)
             ).AreBroken();
 
-    /// <summary>What the body awaits, or the body itself where it awaits nothing.</summary>
+    /// <summary>What the body awaits, or the body itself if it awaits nothing.</summary>
     private static ExpressionSyntax Operand(ExpressionSyntax body) =>
         body is AwaitExpressionSyntax wait ? wait.Expression : body;
 }

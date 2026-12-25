@@ -37,7 +37,7 @@ public sealed class EchoingMethodRule() : RuleEnvelope(
         && method.Name == result.BareName()
         && method.Parameters.Any(parameter => SymbolEqualityComparer.Default.Equals(parameter.Type, result));
 
-    /// <summary>The type a task yields, the type itself where it is no task.</summary>
+    /// <summary>The type a task yields, the type itself if it is no task.</summary>
     private static ITypeSymbol Awaited(ITypeSymbol result) =>
         result is INamedTypeSymbol { Name: "Task" or "ValueTask", Arity: 1 } task
             ? task.TypeArguments[0]

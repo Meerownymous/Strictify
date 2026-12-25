@@ -20,8 +20,6 @@ public sealed class OneSentenceCommentRuleTests
     [InlineData("/// <summary>\n/// Finds an order;\n/// throws <c>Missing</c>.\n/// </summary>")]
     [InlineData("/// <summary>Throws <c>Missing</c>; an order stays.</summary>")]
     [InlineData("/// <remarks>It holds orders; it throws.</remarks>")]
-    [InlineData("/// <summary>The order, or None where there is none.</summary>")]
-    [InlineData("/// <summary>\n/// The order, or null\n/// where there is none.\n/// </summary>")]
     public void Rule_ReportsADocCommentBeyondOneShortSentence(string comment) =>
         Assert.Equal(
             ["STRICT4008"],
@@ -44,12 +42,31 @@ public sealed class OneSentenceCommentRuleTests
     [InlineData("// A cart. It holds orders.")]
     [InlineData("/// <summary>Pays as in <c>cart.Add(1); cart.Pay(); // None where it fails</c>.</summary>")]
     [InlineData("/// <summary>The words between each \";\" of a List&lt;T&gt; &amp; more.</summary>")]
-    [InlineData("/// <summary>The path where the orders are written.</summary>")]
-    [InlineData("/// <summary>The given cart, where every order waits for its turn.</summary>")]
-    [InlineData("/// <summary>The order, or None if there is none.</summary>")]
+    [InlineData("/// <summary>The names, joined by \"; \".</summary>")]
+    [InlineData("/// <summary>A cart as <see cref=\"Cart\"/> of <see href=\"x\">Wait; stop. Go</see>.</summary>")]
     public void Rule_PassesADocCommentOfOneShortSentence(string comment) =>
         Assert.Empty(
             new ReportedIds(new OneSentenceCommentRule(), $"{comment}\npublic class Cart {{ }}")
+        );
+
+    [Theory]
+    [InlineData("The order, or None where there is none.", 1)]
+    [InlineData("The order, or null\n/// where there is none.", 1)]
+    [InlineData("None where no order has it.", 1)]
+    [InlineData("The orders: none where the cart is new.", 1)]
+    [InlineData("Pays the cart, false where it is new.", 1)]
+    [InlineData("The order, or None if there is none.", 0)]
+    [InlineData("The path where the orders are written.", 0)]
+    [InlineData("The given cart, where every order waits for its turn.", 0)]
+    [InlineData("Reports a null where an object is required.", 0)]
+    [InlineData("Whether the shelf is empty where the cursor is.", 0)]
+    public void Rule_ReportsWhereForACondition(string summary, int count) =>
+        Assert.Equal(
+            count,
+            new ReportedIds(
+                new OneSentenceCommentRule(),
+                $"/// <summary>{summary}</summary>\npublic class Cart {{ }}"
+            ).Count()
         );
 
     [Theory]
@@ -94,7 +111,7 @@ public sealed class OneSentenceCommentRuleTests
         "The doc comment has 26 words in its summary."
     )]
     [InlineData("/// <summary>A cart; it holds orders.</summary>", "The doc comment joins two sentences with a semicolon in its summary.")]
-    [InlineData("/// <summary>None where it is new.</summary>", "The doc comment says \"None where\" for \"None if\" in its summary.")]
+    [InlineData("/// <summary>None where it is new.</summary>", "The doc comment says \"where\" for \"if\" in its summary.")]
     public void Rule_SaysWhatTheCommentBreaks(string comment, string message) =>
         Assert.StartsWith(
             message,

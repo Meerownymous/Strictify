@@ -40,7 +40,7 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
             }
     }
 
-    /// <summary>The sign that leads to the part, where one does.</summary>
+    /// <summary>The sign that leads to the part, if one does.</summary>
     private static IEnumerable<SyntaxToken> Signs(ExpressionSyntax part) =>
         part switch
         {

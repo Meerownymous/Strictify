@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Names;
 
 /// <summary>
-/// A rule that reports a doc comment that is longer than one short sentence or hard to read at once.
+/// A rule that reports a doc comment of more than one short sentence, or with a wording that is hard to read.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class OneSentenceCommentRule() : CommentRuleEnvelope(
@@ -35,8 +35,12 @@ public sealed class OneSentenceCommentRule() : CommentRuleEnvelope(
 
     private const string ABBREVIATION = @"\b(?:\p{L}\.\p{L}|cf|vs|etc|approx|ca|Dr|Mr|Mrs|Ms|Prof|St)";
 
-    // Beside another word, "where" may name a place, so the rule leaves it alone there.
-    private const string CONDITIONAL_WHERE = @"\b(none|null|nothing|empty|true|false) where\b";
+    // The space tells a semicolon of the sentence from one in quotation marks.
+    private const string JOINING_SEMICOLON = @"; (?![""'”’])";
+
+    // Elsewhere "where" may name a place. Behind an answer, such as "or none", it states a condition.
+    private const string CONDITIONAL_WHERE =
+        @"(?:^|[,:;.] |\b(?:or|and) )(none|null|nothing|empty|true|false) where\b";
 
     /// <summary>Whether the comment is that of an interface whose remarks may be longer.</summary>
     private static bool MayRemark(SyntaxToken documentedToken, AnalyzerOptions options) =>
@@ -58,12 +62,9 @@ public sealed class OneSentenceCommentRule() : CommentRuleEnvelope(
             yield return $"has {count} words";
         if (Regex.Matches(prose, @"\bthe given\b", RegexOptions.IgnoreCase).Count > 1)
             yield return "says \"the given\" more than once";
-        if (prose.Contains("; "))
+        if (Regex.IsMatch(prose, JOINING_SEMICOLON))
             yield return "joins two sentences with a semicolon";
-        foreach (var condition in
-            Regex.Matches(prose, CONDITIONAL_WHERE, RegexOptions.IgnoreCase)
-                .Cast<Match>()
-        )
-            yield return $"says \"{condition.Value}\" for \"{condition.Groups[1].Value} if\"";
+        if (Regex.IsMatch(prose, CONDITIONAL_WHERE, RegexOptions.IgnoreCase))
+            yield return "says \"where\" for \"if\"";
     }
 }
