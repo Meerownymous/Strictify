@@ -39,7 +39,7 @@ public sealed class RecordValuesRule() : RuleEnvelope(
                     );
     }
 
-    /// <summary>What each record holds in the property or field: nothing where the compiler added it or all share it.</summary>
+    /// <summary>What each record holds in the property or field: nothing if the compiler added it or all share it.</summary>
     private static IEnumerable<ITypeSymbol> HeldTypes(ISymbol member) =>
         member switch
         {

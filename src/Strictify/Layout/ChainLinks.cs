@@ -8,7 +8,7 @@ using ChainLink = (Microsoft.CodeAnalysis.SyntaxToken Sign, Microsoft.CodeAnalys
 namespace Strictify.Layout;
 
 /// <summary>
-/// Each "." or "?." of the chain that ends in this expression, from its start on: none where the expression is part of a
+/// Each "." or "?." of the chain that ends in this expression, from its start on: none if the expression is part of a
 /// longer chain.
 /// </summary>
 public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>

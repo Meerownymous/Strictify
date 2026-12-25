@@ -80,14 +80,14 @@ public sealed class TestAssertionRule() : RuleEnvelope(
             return asserts;
         }
 
-        /// <summary>The methods that the body of a method calls, none where the body lies in another project.</summary>
+        /// <summary>The methods that the body of a method calls, none if the body lies in another project.</summary>
         private IEnumerable<IMethodSymbol> CalledWithin(IMethodSymbol method) =>
             method.DeclaringSyntaxReferences
                 .Where(reference => compilation.ContainsSyntaxTree(reference.SyntaxTree))
                 .SelectMany(reference => Calls(reference.GetSyntax()))
                 .SelectMany(Called);
 
-        /// <summary>The method that the call invokes, none where the compiler found no single one.</summary>
+        /// <summary>The method that the call invokes, none if the compiler found no single one.</summary>
         private IEnumerable<IMethodSymbol> Called(InvocationExpressionSyntax call) =>
             new[]
             {

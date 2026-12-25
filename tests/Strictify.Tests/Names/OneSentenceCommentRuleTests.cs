@@ -16,6 +16,12 @@ public sealed class OneSentenceCommentRuleTests
         "/// <summary>A cart one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour.</summary>"
     )]
     [InlineData("/// <summary>A cart.</summary>\n/// <remarks>It holds orders. It throws.</remarks>")]
+    [InlineData("/// <summary>A cart of orders; the newest one is first.</summary>")]
+    [InlineData("/// <summary>\n/// Finds an order;\n/// throws <c>Missing</c>.\n/// </summary>")]
+    [InlineData("/// <summary>Throws <c>Missing</c>; an order stays.</summary>")]
+    [InlineData("/// <remarks>It holds orders; it throws.</remarks>")]
+    [InlineData("/// <summary>The order, or None where there is none.</summary>")]
+    [InlineData("/// <summary>\n/// The order, or null\n/// where there is none.\n/// </summary>")]
     public void Rule_ReportsADocCommentBeyondOneShortSentence(string comment) =>
         Assert.Equal(
             ["STRICT4008"],
@@ -36,6 +42,11 @@ public sealed class OneSentenceCommentRuleTests
     )]
     [InlineData("/// <remarks>A cart.<code>\n/// cart.Add(1); // One. Two. Three. a b c d e f g h i j k l m n o p q r s t u v w x y z\n/// </code></remarks>")]
     [InlineData("// A cart. It holds orders.")]
+    [InlineData("/// <summary>Pays as in <c>cart.Add(1); cart.Pay(); // None where it fails</c>.</summary>")]
+    [InlineData("/// <summary>The words between each \";\" of a List&lt;T&gt; &amp; more.</summary>")]
+    [InlineData("/// <summary>The path where the orders are written.</summary>")]
+    [InlineData("/// <summary>The given cart, where every order waits for its turn.</summary>")]
+    [InlineData("/// <summary>The order, or None if there is none.</summary>")]
     public void Rule_PassesADocCommentOfOneShortSentence(string comment) =>
         Assert.Empty(
             new ReportedIds(new OneSentenceCommentRule(), $"{comment}\npublic class Cart {{ }}")
@@ -82,6 +93,8 @@ public sealed class OneSentenceCommentRuleTests
         "/// <summary>A cart one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour.</summary>",
         "The doc comment has 26 words in its summary."
     )]
+    [InlineData("/// <summary>A cart; it holds orders.</summary>", "The doc comment joins two sentences with a semicolon in its summary.")]
+    [InlineData("/// <summary>None where it is new.</summary>", "The doc comment says \"None where\" for \"None if\" in its summary.")]
     public void Rule_SaysWhatTheCommentBreaks(string comment, string message) =>
         Assert.StartsWith(
             message,

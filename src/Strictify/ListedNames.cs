@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify;
 
-/// <summary>The names that an option lists, separated by commas: none where the option is absent.</summary>
+/// <summary>The names that an option lists, separated by commas: none if the option is absent.</summary>
 public sealed class ListedNames(AnalyzerConfigOptions options, string key) : IEnumerable<string>
 {
     /// <summary>The names that the .editorconfig lists for the file of the given place.</summary>

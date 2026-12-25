@@ -33,14 +33,14 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
     }
 )
 {
-    /// <summary>The depth of a step with these arguments: none where it takes none.</summary>
+    /// <summary>The depth of a step with these arguments: none if it takes none.</summary>
     private static int DepthOfCall(ArgumentListSyntax? list) =>
         list is { Arguments.Count: > 0 }
             ? 1 + list.Arguments.Max(argument => argument.StepDepth())
             : 0;
 
     /// <summary>
-    /// The depth of a construction with these arguments: none where they are values that hold no construction with
+    /// The depth of a construction with these arguments: none if they are values that hold no construction with
     /// arguments, so a construction of a construction is a step of its own.
     /// </summary>
     private static int DepthOfConstruction(ArgumentListSyntax? list) =>

@@ -93,7 +93,7 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
             .Name
             .EndsWith("Envelope", StringComparison.Ordinal);
 
-    /// <summary>The last word of the interface's name, empty where the name holds none.</summary>
+    /// <summary>The last word of the interface's name, empty if the name holds none.</summary>
     private static string Noun(INamedTypeSymbol contract) =>
         new NameWords(contract.BareName())
             .DefaultIfEmpty(string.Empty)
