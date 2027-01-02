@@ -66,16 +66,21 @@ public sealed class ClassQuestionRule() : RuleEnvelope(
 
     private static void ReportCall(OperationAnalysisContext context, IInvocationOperation call, DiagnosticDescriptor descriptor)
     {
-        if (AsksForClass(call.TargetMethod) ||
+        if (AsksForClass(call) && !AsksException(call) ||
         new IsLoneObjectFilter(call, context.Compilation, context.Options)
             .Holds()
         )
             Report(context, descriptor);
     }
 
-    private static bool AsksForClass(IMethodSymbol method) =>
-        method.Name == "GetType" &&
-        method.ContainingType.ToDisplayString() is "object" or "System.Exception" or "System.Type";
+    private static bool AsksForClass(IInvocationOperation call) =>
+        call.TargetMethod.Name == "GetType" &&
+        call.TargetMethod.ContainingType.ToDisplayString() is "object" or "System.Exception" or "System.Type";
+
+    private static bool AsksException(IInvocationOperation call) =>
+        call.Instance is { Type: { } declared } &&
+        new IsException(declared)
+            .Holds();
 
     private static void ReportRecursivePattern(OperationAnalysisContext context, ITypeSymbol tested, DiagnosticDescriptor descriptor)
     {

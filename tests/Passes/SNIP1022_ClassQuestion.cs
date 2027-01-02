@@ -16,3 +16,11 @@ public sealed class Plans
             _ => "fresh"
         };
 }
+
+// A log names the kind of a failure.
+public sealed class FailureLog
+{
+    public string Line(System.Exception failure) => $"{failure.GetType().Name}: {failure.Message}";
+
+    public string Cause(System.Exception failure) => failure.InnerException?.GetType().Name ?? "unknown";
+}

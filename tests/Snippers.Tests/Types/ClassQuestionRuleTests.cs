@@ -27,14 +27,33 @@ public sealed class ClassQuestionRuleTests
 
     [Theory]
     [InlineData("string Named(object post) => post.GetType().Name;")]
-    [InlineData("string Named(System.Exception fault) => fault.GetType().Name;")]
     [InlineData("System.Type Named() => GetType();")]
     [InlineData("System.Type Named(string post) => System.Type.GetType(post);")]
+    [InlineData("string Named(System.Exception fault) => ((object)fault).GetType().Name;")]
+    [InlineData("string Named(System.Exception fault) { object failed = fault; return failed.GetType().Name; }")]
+    [InlineData("string Named(System.Exception fault) => fault.Data is { } data ? data.GetType().Name : \"\";")]
+    [InlineData("string Named<T>(T post) => post.GetType().Name;")]
+    [InlineData("string Named(System.Exception fault) => this?.GetType().Name;")]
+    [InlineData("string Named(System.Exception fault) => fault.GetType().GetType().Name;")]
     public void Rule_ReportsACallThatAsksForTheClass(string member) =>
         Assert.Equal(
             ["SNIP1022_ClassQuestion"],
             new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
         );
+
+    [Theory]
+    [InlineData("string Named(System.Exception fault) => fault.GetType().Name;")]
+    [InlineData("string Named(System.IO.IOException fault) => fault.GetType().Name;")]
+    [InlineData("string Named(System.Exception fault) => fault?.GetType().Name;")]
+    [InlineData("string Named(System.Exception fault) => fault.InnerException?.GetType().Name;")]
+    [InlineData("string Named<T>(T fault) where T : System.Exception => fault.GetType().Name;")]
+    [InlineData("string Named<T, TFault>(T fault) where T : TFault where TFault : System.IO.IOException => fault.GetType().Name;")]
+    [InlineData("class Late : System.Exception { } string Named(Late fault) => fault.GetType().Name;")]
+    [InlineData("class Late : System.Exception { string Name => GetType().Name; }")]
+    [InlineData("\n#nullable enable\nstring Named(System.Exception? fault) => fault?.GetType().Name ?? \"\";\n")]
+    [InlineData("\n#nullable enable\nstring Named(System.Exception? fault) => fault!.GetType().Name;\n")]
+    public void Rule_PassesACallThatAsksAnExceptionForItsClass(string member) =>
+        Assert.Empty(new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}"));
 
     [Theory]
     [InlineData("bool Absent(string post) => post is null;")]

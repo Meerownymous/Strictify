@@ -46,9 +46,17 @@ public bool IsExtension(ISymbol member) =>
 
 - You may ask a value from a package whether it is another class from a package, as Roslyn needs it.
 - You may ask an expression of `System.Linq.Expressions` what kind it is.
-- You may ask an exception for its class, even if it is one of our own.
+- You may ask an exception for its class, even if it is one of our own. `GetType()` passes too.
 
-The rule still reports a value declared as `object`, and every other class of .NET, such as a list or a stream.
+So a log can name the kind of a failure:
+
+```csharp
+public string Line(Exception failure) =>
+    $"{failure.GetType().Name}: {failure.Message}";
+```
+
+What counts is the class that the code declares. The rule still reports an exception that is declared as `object`. It
+also reports every other class of .NET, such as a list or a stream.
 
 ## What the rule can't see
 
