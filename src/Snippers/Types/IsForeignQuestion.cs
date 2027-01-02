@@ -1,4 +1,3 @@
-using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -9,16 +8,16 @@ public sealed class IsForeignQuestion(ITypeSymbol declared, ITypeSymbol asked, C
     : FactEnvelope(() =>
         declared is INamedTypeSymbol given &&
         asked is INamedTypeSymbol wanted &&
-        (IsException(given) || TellsApartByClass(given) && !IsOwn(given, compilation, options) && !IsOwn(wanted, compilation, options))
+        (IsFailure(given) || TellsApartByClass(given) && !IsOwn(given, compilation, options) && !IsOwn(wanted, compilation, options))
     )
 {
     private static bool IsOwn(INamedTypeSymbol symbol, Compilation compilation, AnalyzerOptions options) =>
         new IsOfTheCode(symbol.ContainingAssembly, compilation, options)
             .Holds();
 
-    private static bool IsException(INamedTypeSymbol symbol) =>
-        new Lineage(symbol)
-            .Any(ancestor => ancestor.ToDisplayString() == "System.Exception");
+    private static bool IsFailure(INamedTypeSymbol symbol) =>
+        new IsException(symbol)
+            .Holds();
 
     private static bool TellsApartByClass(INamedTypeSymbol symbol) => IsExpression(symbol) || !IsOfDotNet(symbol);
 
